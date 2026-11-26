@@ -87,7 +87,7 @@ dialog::backdrop{background:#0006}
 .dlg{padding:18px;display:flex;flex-direction:column;gap:12px;font-size:1rem;letter-spacing:0}
 .dlg label{display:flex;flex-direction:column;gap:4px;font-weight:700}
 .dlg input[type=text],.dlg input[type=url],.dlg select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#fff}
-.gear{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:10;border:0;background:transparent;font-size:1.4rem;opacity:.55;cursor:pointer}
+.gear{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:10;border:0;background:transparent;font-size:1.4rem;opacity:.55;cursor:pointer}
 .tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -174,6 +174,7 @@ dialog::backdrop{background:#0006}
   <label>Kod murid<input type="text" id="gKod" maxlength="8"></label>
   <label>Pautan Google Apps Script (Web App)<input type="url" id="gUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
   <label>Masa tahan untuk memilih (dwell)<select id="gDwell"><option value="800">0.8 saat</option><option value="1200" selected>1.2 saat</option><option value="1600">1.6 saat</option><option value="2000">2.0 saat</option></select></label>
+  <label>Susunan suku kata dalam Alami<select id="gSusun"><option value="zon" selected>Zon: pertama di kiri, kedua di kanan</option><option value="rawak">Rawak (untuk perbandingan)</option></select></label>
   <label>Kelajuan suara<select id="gRate"><option value="0.7">Perlahan</option><option value="0.85" selected>Sederhana</option><option value="1">Biasa</option></select></label>
   <div class="row"><button class="btn ghost" id="gTest" type="button">Uji hantar</button><span class="muted" id="gStat"></span></div>
   <div class="row"><button class="btn ghost" id="gCsv" type="button">⬇ Muat turun CSV</button><button class="btn ghost" id="gClr" type="button">Padam data peranti</button></div>
@@ -212,7 +213,7 @@ const UJI=[ // sama untuk ujian awal dan akhir (susunan dikocok)
 
 /* ================= TETAPAN & DATA ================= */
 const CK="jsk-cfg", LK="jsk-log";
-let CFG={kod:"",url:"",dwell:1200,rate:.85};
+let CFG={kod:"",url:"",dwell:1200,rate:.85,susun:"zon"};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CK)||"{}"));}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify(CFG));}catch(e){}};
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem(LK)||"[]");}catch(e){LOG=[];}
@@ -281,9 +282,9 @@ function intro(kind){
   show("sIntro");steps(kind);
   const A=kind==="alami";
   $("#inT").textContent=A?"1 · Alami":"4 · Cuba: di kedai";
-  const txt=A?"Lihat gambar. Cari suku kata. Halakan bulatan pada suku kata dan tahan sekejap. Pilih suku kata pertama dahulu, kemudian suku kata kedua. Gerak telefon dari kiri ke kanan.":
+  const txt=A?"Lihat gambar. Cari suku kata. Halakan bulatan pada suku kata dan tahan sekejap. Suku kata pertama di sebelah kiri. Suku kata kedua di sebelah kanan. Gerak telefon dari kiri ke kanan.":
     "Kamu di kedai. Dengar barang yang perlu dibeli. Cari label yang betul. Baca label dari kiri ke kanan.";
-  $("#inC").innerHTML=A?`<div class="pic">📱 ➜ 🎯</div><p class="big">1. Lihat gambar.</p><p class="big">2. Halakan 🎯 pada suku kata. Tahan sekejap.</p><p class="big">3. Suku kata <b>pertama</b> dahulu, kemudian <b>kedua</b>.</p><p class="big">Gerak telefon <b>kiri ➜ kanan</b>.</p>`:
+  $("#inC").innerHTML=A?`<div class="pic">📱 ➜ 🎯</div><p class="big">1. Lihat gambar.</p><p class="big">2. Halakan 🎯 pada suku kata. Tahan sekejap.</p><p class="big">3. Suku kata <b>pertama</b> di <b>kiri ⬅</b>. Suku kata <b>kedua</b> di <b>kanan ➜</b>.</p><p class="big">Gerak telefon <b>kiri ➜ kanan</b>.</p>`:
     `<div class="pic">🛒</div><p class="big">Kamu di kedai.</p><p class="big">Dengar barang yang perlu dibeli. 🔊</p><p class="big">Cari <b>label</b> yang betul. Baca <b>kiri ➜ kanan</b>.</p>`;
   $("#inSay").onclick=()=>say(txt);setTimeout(()=>say(txt),300);
   $("#inGo").onclick=()=>startAR(kind,false);
@@ -330,18 +331,23 @@ function makeLabel(text,opt={}){
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));m.scale.set(W/H*.62,.62,1);return m;
 }
-function clearObjs(){if(!R)return;R.objs.forEach(o=>{scene.remove(o);o.material.map.dispose();o.material.dispose();});R.objs=[];}
+function clearObjs(){if(!R)return;R.objs.concat(R.deco||[]).forEach(o=>{scene.remove(o);o.material.map.dispose();o.material.dispose();});R.objs=[];R.deco=[];}
 // letak objek dalam satu barisan kiri→kanan di hadapan pandangan semasa
-function placeRow(labels){
+function placeRow(labels,offs,heads){
   cam.updateMatrixWorld();
   const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);f.y=Math.max(-.6,Math.min(.6,f.y));
   const flat=new THREE.Vector3(f.x,0,f.z).normalize(),right=new THREE.Vector3().crossVectors(flat,new THREE.Vector3(0,1,0)).normalize();
   const n=labels.length,gap=n>=4?1.05:1.25,dist=3;
-  labels.forEach((m,i)=>{const off=(i-(n-1)/2)*gap;m.position.copy(f.clone().multiplyScalar(dist)).add(right.clone().multiplyScalar(off));m.userData.pos=i;scene.add(m);R.objs.push(m);});
+  labels.forEach((m,i)=>{const off=offs?offs[i]:(i-(n-1)/2)*gap;m.position.copy(f.clone().multiplyScalar(dist)).add(right.clone().multiplyScalar(off));m.userData.pos=i;scene.add(m);R.objs.push(m);});
+  // tajuk zon (bukan sasaran sinar)
+  (heads||[]).forEach(h=>{h.m.position.copy(f.clone().multiplyScalar(dist)).add(right.clone().multiplyScalar(h.off)).add(new THREE.Vector3(0,.62,0));scene.add(h.m);R.deco.push(h.m);});
 }
+// Zon kiri = calon suku kata pertama, zon kanan = calon suku kata kedua. Zon yang belum tiba dimalapkan.
+function zoneDim(){if(!R||!R.zones)return;R.objs.forEach(m=>{if(m.userData.used)return;m.material.opacity=m.userData.zone===R.slot?1:.4;});
+  (R.deco||[]).forEach(h=>{h.material.opacity=h.userData.zone===R.slot?1:.35;});}
 
 async function startAR(kind,touch){
-  log({fasa:kind,catatan:"AR dibuka",mod:touch?"sentuh":"kamera"});
+  log({fasa:kind,catatan:"AR dibuka; susunan="+(kind==="alami"?CFG.susun:"rawak"),mod:touch?"sentuh":"kamera"});
   R={kind,touch,objs:[],i:0,hover:null,hoverT:0,lock:false,scan:[],lastPos:null,camOk:false,gyro:false};
   $("#ar").hidden=false;resize();
   // giroskop (iOS perlu kebenaran)
@@ -396,21 +402,39 @@ function alamiItem(){
   if(R.i>=alamiOrder.length){ST.done.alami=true;flush();stopAR();renung();return;}
   const it=alamiOrder[R.i];R.it=it;R.slot=0;R.tries=0;R.wrong=0;R.heard=0;R.hint=0;R.t0=Date.now();R.scan=[];R.lastPos=null;
   $("#task").innerHTML=`<div class="pic">${it.p}</div><div class="slots">${it.s.map((_,k)=>`<div class="slot${k===0?" act":""}" id="sl${k}"></div>${k<it.s.length-1?'<span class="arrow">➜</span>':""}`).join("")}</div><span class="muted">${R.i+1}/${alamiOrder.length}</span>`;
-  const labs=shuffle(it.s.concat(it.d)).map(t=>{const m=makeLabel(t);m.userData.t=t;return m;});
-  placeRow(labs);
-  setTimeout(()=>say("Bina perkataan untuk gambar ini."),200);
+  R.zones=CFG.susun!=="rawak";
+  if(R.zones){
+    // kiri: suku kata pertama + pengganggunya; kanan: suku kata kedua + pengganggunya
+    const L=shuffle([it.s[0],it.d[0]]).map(t=>{const m=makeLabel(t);m.userData.t=t;m.userData.zone=0;return m;});
+    const Rt=shuffle([it.s[1],it.d[1]]).map(t=>{const m=makeLabel(t,{st:"#2E7D4F"});m.userData.t=t;m.userData.zone=1;return m;});
+    const h1=makeLabel("1 ⬅",{w:260,h:150,fs:90,bg:"#E5EFFA"});h1.userData.zone=0;h1.scale.multiplyScalar(.7);
+    const h2=makeLabel("➜ 2",{w:260,h:150,fs:90,bg:"#E2F3E8",st:"#2E7D4F"});h2.userData.zone=1;h2.scale.multiplyScalar(.7);
+    placeRow(L.concat(Rt),[-2.05,-1.0,1.0,2.05],[{m:h1,off:-1.52},{m:h2,off:1.52}]);
+    zoneDim();
+  }else{
+    const labs=shuffle(it.s.concat(it.d)).map(t=>{const m=makeLabel(t);m.userData.t=t;return m;});
+    placeRow(labs);
+  }
+  setTimeout(()=>say(R.zones?"Bina perkataan untuk gambar ini. Suku kata pertama di kiri.":"Bina perkataan untuk gambar ini."),200);
 }
 async function choose(o,how){
   if(!R||R.lock||o.userData.used)return;
   R.spent=o;
   if(R.kind==="cuba")return cubaChoose(o,how);
   const it=R.it,need=it.s[R.slot];R.tries++;
+  if(R.zones&&o.userData.zone!==R.slot){
+    R.wrong++;o.userData.wobble=20;
+    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">"),catatan:"zon_salah"});
+    const m=R.slot===0?"Suku kata PERTAMA di sebelah KIRI ⬅":"Sekarang suku kata KEDUA di sebelah KANAN ➜";
+    arfb(m,"hint");say(R.slot===0?"Suku kata pertama di sebelah kiri.":"Suku kata kedua di sebelah kanan.");
+    setTimeout(()=>{if(R&&!R.lock)arfb("");},2200);return;
+  }
   if(o.userData.t===need){
     o.userData.used=true;o.material.opacity=.25;
     const s=$("#sl"+R.slot);s.textContent=need;s.classList.remove("act");s.classList.add("fill");
     log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:1,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">")});
     R.slot++;R.tries=0;R.t0=Date.now();
-    if(R.slot<it.s.length){$("#sl"+R.slot).classList.add("act");say(need);arfb("Bagus! Sekarang suku kata seterusnya ➜","ok");setTimeout(()=>arfb(""),1600);return;}
+    if(R.slot<it.s.length){$("#sl"+R.slot).classList.add("act");zoneDim();say(need);arfb("Bagus! Sekarang suku kata seterusnya ➜","ok");setTimeout(()=>arfb(""),1600);return;}
     // perkataan lengkap: sapu kiri→kanan dengan bunyi
     R.lock=true;arfb("");
     for(let k=0;k<it.s.length;k++){$("#sl"+k).classList.add("sweep");await say(it.s[k],.7);$("#sl"+k).classList.remove("sweep");}
@@ -423,7 +447,7 @@ async function choose(o,how){
   }else{
     R.wrong++;o.userData.wobble=20;
     log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">")});
-    if(R.wrong>=2&&!R.hint){R.hint=1;const g=R.objs.find(m=>m.userData.t===need&&!m.userData.used);if(g){g.material.color.set("#FFE08A");}
+    if(R.wrong>=2&&!R.hint){R.hint=1;const g=R.objs.find(m=>m.userData.t===need&&!m.userData.used);if(g){g.material.color.set("#FFE08A");g.material.opacity=1;}
       arfb(`Petunjuk: dengar 🔊 "${need}". Cari yang berwarna kuning.`,"hint");say(`Dengar. ${need}`);}
     else{arfb("Hampir! Dengar sekali lagi 🔊","hint");say(`Cuba lagi. ${it.s.join(" ")}`);}
     setTimeout(()=>{if(R&&!R.lock)arfb("");},2200);
@@ -541,9 +565,9 @@ $("#tamBaru").onclick=()=>{CFG.kod="";saveCfg();location.reload();};
 const csv=rows=>{const H=["masa","kod","sesi","peranti","fasa","item","sasaran","pilihan","betul","cubaan","masa_ms","dengar","petunjuk","mod","imbasan","catatan"];
   const e=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
   return [H.join(",")].concat(rows.map(r=>H.map(h=>e(r[h])).join(","))).join("\n");};
-$("#gear").onclick=()=>{$("#gKod").value=CFG.kod;$("#gUrl").value=CFG.url;$("#gDwell").value=String(CFG.dwell);$("#gRate").value=String(CFG.rate);
+$("#gear").onclick=()=>{$("#gKod").value=CFG.kod;$("#gUrl").value=CFG.url;$("#gDwell").value=String(CFG.dwell);$("#gRate").value=String(CFG.rate);$("#gSusun").value=CFG.susun||"zon";
   const ks=[...new Set(LOG.map(r=>r.kod))];$("#gSum").textContent=`Data dalam peranti ini: ${LOG.length} baris, ${ks.length} murid (${ks.join(", ")}). Belum dihantar: ${QUEUE.length}.`;$("#dlg").showModal();};
-$("#gOk").onclick=()=>{CFG.kod=$("#gKod").value.trim().toUpperCase();CFG.url=$("#gUrl").value.trim();CFG.dwell=+$("#gDwell").value;CFG.rate=+$("#gRate").value;saveCfg();$("#dlg").close();if($("#sMula").hidden===false)home();};
+$("#gOk").onclick=()=>{CFG.kod=$("#gKod").value.trim().toUpperCase();CFG.url=$("#gUrl").value.trim();CFG.dwell=+$("#gDwell").value;CFG.rate=+$("#gRate").value;CFG.susun=$("#gSusun").value;saveCfg();$("#dlg").close();if($("#sMula").hidden===false)home();};
 $("#gTest").onclick=async()=>{CFG.url=$("#gUrl").value.trim();if(!CFG.url){$("#gStat").textContent="Isi pautan dahulu.";return;}
   log({fasa:"ujian_sambungan",catatan:"baris ujian dari panel guru"});await flush();$("#gStat").textContent="Dihantar. Semak Google Sheet dalam 10 saat.";};
 $("#gCsv").onclick=()=>{const b=new Blob(["﻿"+csv(LOG)],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`jejak-suku-kata-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();};
