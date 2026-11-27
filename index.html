@@ -16,6 +16,7 @@
   --f:"Andika","Verdana","Arial",sans-serif;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:20px;line-height:1.5;letter-spacing:.04em;-webkit-tap-highlight-color:transparent}
 button{font-family:inherit;color:inherit;letter-spacing:inherit}
@@ -33,10 +34,12 @@ p{margin:0}
 .btn:disabled{opacity:.45}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .say{border:2px solid var(--pri);background:var(--soft);color:var(--pri);border-radius:999px;width:52px;height:52px;font-size:1.4rem;cursor:pointer;flex:none}
+.topsteps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:max(8px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.topsteps .steps{max-width:760px;margin:0 auto}
 .steps{display:flex;gap:6px;flex-wrap:wrap}
-.steps span{font-size:.8rem;padding:4px 10px;border-radius:999px;background:var(--card);border:2px solid var(--line);color:var(--muted)}
-.steps span.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.steps span.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.steps span,.steps button{font-size:.8rem;padding:6px 10px;border-radius:999px;background:var(--card);border:2px solid var(--line);color:var(--muted);cursor:pointer;font-family:inherit}
+.steps span.on,.steps button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.steps span.done,.steps button.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
 input.code{font:inherit;font-size:1.4rem;letter-spacing:.1em;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);width:10ch;text-transform:uppercase}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .opt{border:3px solid var(--line);background:var(--card);border-radius:18px;padding:16px 10px;font-size:2rem;font-weight:700;cursor:pointer;letter-spacing:.12em;min-height:84px}
@@ -65,6 +68,7 @@ input.code{font:inherit;font-size:1.4rem;letter-spacing:.1em;padding:10px 14px;b
 .slot{min-width:72px;height:64px;border:3px dashed #9AA6BD;border-radius:14px;display:grid;place-items:center;font-size:2rem;font-weight:700;letter-spacing:.12em;background:#fff}
 .slot.act{border-color:var(--pri);border-style:solid;animation:pulse 1.1s ease-in-out infinite}
 .slot.fill{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.slot.pick{border-style:solid;border-color:var(--pri);background:var(--soft);color:var(--ink)}
 .slot.sweep{background:#FFE9A8;color:var(--ink)}
 .arrow{font-size:1.6rem;color:var(--pri);font-weight:700}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #2F6FB333}}
@@ -86,19 +90,53 @@ dialog{border:0;border-radius:18px;padding:0;max-width:min(560px,94vw);width:100
 dialog::backdrop{background:#0006}
 .dlg{padding:18px;display:flex;flex-direction:column;gap:12px;font-size:1rem;letter-spacing:0}
 .dlg label{display:flex;flex-direction:column;gap:4px;font-weight:700}
-.dlg input[type=text],.dlg input[type=url],.dlg select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#fff}
+.dlg input[type=text],.dlg input[type=url],.dlg select{width:100%;max-width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#fff}
 .gear{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:10;border:0;background:transparent;font-size:1.4rem;opacity:.55;cursor:pointer}
 .tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.breath{width:150px;height:150px;border-radius:50%;background:var(--soft);border:4px solid var(--pri);display:grid;place-items:center;font-weight:700;color:var(--pri);animation:breath 8s ease-in-out infinite}
+@keyframes breath{0%,100%{transform:scale(.75)}50%{transform:scale(1.05)}}
+/* demo simulasi arahan */
+.demo{position:relative;width:100%;max-width:440px;margin:0 auto;aspect-ratio:4/3;background:linear-gradient(#E4ECF4,#CBD8E5);border-radius:16px;overflow:hidden;border:2px solid var(--line)}
+.demo .dh{position:absolute;left:4%;right:4%;top:4%;height:21%;background:#FFFDF7;border-radius:12px;display:flex;align-items:center;gap:6px;padding:0 8px;box-shadow:0 2px 8px #0002}
+.demo .dpic{font-size:1.9rem;line-height:1;border-radius:10px;padding:2px}
+.demo .dpic.on{animation:dpulse .8s ease-in-out infinite}
+@keyframes dpulse{50%{transform:scale(1.18)}}
+.demo .dslot{flex:1;height:72%;border:2px dashed #9AA6BD;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:1.15rem;letter-spacing:.1em;background:#fff;transition:background .3s}
+.demo .dslot.fill{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.demo .dslot.sweep{background:#FFE9A8;color:var(--ink)}
+.demo .darr{color:var(--pri);font-weight:700}
+.demo .dhd{position:absolute;transform:translate(-50%,-50%);font-size:.8rem;font-weight:700;color:var(--pri);background:#ffffffb0;border-radius:8px;padding:0 6px}
+.demo .dsy{position:absolute;z-index:2;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--line);border-radius:10px;padding:2px 12px;font-weight:700;font-size:1.15rem;letter-spacing:.12em;transition:all .3s}
+.demo .dsy.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.demo .dsy.hov{border-color:#FFC233;box-shadow:0 0 0 3px #FFC23366}
+.demo .dph,.demo .dret{position:absolute;transform:translate(-50%,-50%);transition:left .9s ease-in-out,top .9s ease-in-out}
+.demo .dph{z-index:1;width:30%;height:34%;border:3px solid var(--ink);border-radius:14px;background:#ffffff40}
+.demo .dret{z-index:3;width:62px;height:62px;pointer-events:none}
+.demo .dph::before{content:"";position:absolute;top:5px;left:35%;right:35%;height:4px;border-radius:2px;background:var(--ink)}
+.demo .dret svg{width:100%;height:100%;display:block}
+.demo .dhand{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);font-size:1.5rem}
+.dsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;max-width:440px;margin:0 auto;width:100%}
+.dst{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;padding:6px 2px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--muted);transition:all .25s}
+.dst b{font-size:1.45rem;line-height:1.1}
+.dst.on{border-color:var(--pri);background:var(--soft);color:var(--pri);transform:scale(1.08)}
+.dcap{text-align:center;font-size:1.3rem;font-weight:700;min-height:1.6em}
+.btn .ic,.pill .ic{font-size:1.35em;line-height:1;vertical-align:-.15em;margin-right:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:2px}
+.gfinger{position:absolute;z-index:6;font-size:2.6rem;line-height:1;pointer-events:none;transition:left .75s ease-in-out,top .75s ease-in-out,opacity .3s;filter:drop-shadow(0 3px 4px #0004)}
+.gfinger.tap{animation:gtap .4s ease-in-out}
+@keyframes gtap{50%{transform:scale(.78) translateY(6px)}}
+.opt.demo-on{border-color:#FFC233;box-shadow:0 0 0 4px #FFC23355}
+#sFaham{position:relative}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 
+<div class="topsteps" id="topsteps"><div class="steps" id="steps"></div></div>
 <!-- ========== MULA ========== -->
 <section class="scr" id="sMula">
   <div class="row" style="justify-content:space-between"><h1>Jejak Suku Kata</h1><button class="say" data-say="Jejak Suku Kata. Bina perkataan dengan suku kata. Baca dari kiri ke kanan." aria-label="Dengar">🔊</button></div>
-  <div class="steps" id="steps"></div>
   <div class="card">
     <p class="big">Kita akan bina perkataan dengan <b>suku kata</b>.</p>
     <p class="big">Baca dari <b>kiri ➜ ke kanan</b>.</p>
@@ -108,7 +146,8 @@ dialog::backdrop{background:#0006}
     <label class="big" for="kod">Kod murid</label>
     <div class="row"><input class="code" id="kod" maxlength="8" autocomplete="off" placeholder="M01"><span class="muted">Guru isi. Jangan guna nama.</span></div>
   </div>
-  <button class="btn" id="goMula">Mula ➜</button>
+  <button class="btn" id="goMula"><span class="ic">▶️</span>Mula</button>
+  <div class="card" id="progMula" hidden><p id="progTxt"></p><button class="btn ghost" id="progReset" type="button"><span class="ic">🔄</span>Set semula kemajuan kod ini</button></div>
   <p class="muted" id="sumMula"></p>
 </section>
 
@@ -135,15 +174,35 @@ dialog::backdrop{background:#0006}
 <section class="scr" id="sIntro" hidden>
   <div class="row" style="justify-content:space-between"><h2 id="inT"></h2><button class="say" id="inSay" aria-label="Dengar">🔊</button></div>
   <div class="card" id="inC"></div>
-  <button class="btn" id="inGo">Buka kamera ➜</button>
-  <button class="btn ghost" id="inTouch">Tanpa kamera (sentuh)</button>
+  <button class="btn" id="inGo"><span class="ic">📷</span>Buka kamera</button>
+  <button class="btn ghost" id="inTouch"><span class="ic">👆</span>Mod tenang: sentuh skrin</button>
+</section>
+
+<!-- ========== JEDA ========== -->
+<section class="scr" id="sJeda" hidden>
+  <div class="row" style="justify-content:space-between"><h2>Rehat sekejap 🌿</h2><button class="say" data-say="Rehat sekejap. Letak telefon. Pandang jauh. Tarik nafas perlahan-lahan.">🔊</button></div>
+  <div class="card" style="align-items:center;text-align:center">
+    <div class="breath" id="breath"><span id="breathT">Tarik nafas</span></div>
+    <p class="big">Letak telefon. Pandang ke tempat jauh 👀</p>
+    <p class="muted" id="jedaT"></p>
+  </div>
+  <div class="card" id="jedaQ">
+    <p class="big">Kamu rasa pening?</p>
+    <div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <button class="opt sm" data-v="tidak">😀<br>Tidak</button>
+      <button class="opt sm" data-v="sikit">😐<br>Sikit</button>
+      <button class="opt sm" data-v="pening">😵<br>Pening</button>
+    </div>
+  </div>
+  <button class="btn" id="jedaGo"><span class="ic">👍</span>Saya sedia</button>
+  <button class="btn ghost" id="jedaCalm" hidden><span class="ic">👆</span>Sambung mod tenang: sentuh skrin</button>
 </section>
 
 <!-- ========== SELESAI ========== -->
 <section class="scr" id="sTamat" hidden>
-  <h1>Tahniah! 🎉</h1>
+  <h1 id="tamH">Tahniah! 🎉</h1>
   <div class="card" id="tamC"></div>
-  <button class="btn ghost" id="tamBaru">Murid seterusnya</button>
+  <button class="btn ghost" id="tamBaru"><span class="ic">👤</span>Murid seterusnya</button>
 </section>
 
 <!-- ========== AR ========== -->
@@ -162,7 +221,7 @@ dialog::backdrop{background:#0006}
   <div class="arfb" id="arfb"></div>
   <div class="lr" id="lr"><b>← gerak telefon kiri ke kanan →</b></div>
   <div class="bar">
-    <button class="pill" id="arX">✕ Keluar</button>
+    <button class="pill" id="arX"><span class="ic">🚪</span>Keluar</button>
     <span class="mode" id="arMode"></span>
     <button class="pill" id="arSay">🔊 Dengar</button>
   </div>
@@ -171,15 +230,28 @@ dialog::backdrop{background:#0006}
 <button class="gear" id="gear" aria-label="Tetapan guru">⚙</button>
 <dialog id="dlg"><div class="dlg">
   <h2>Tetapan guru</h2>
+  <div id="gLock" hidden><label>PIN guru<input type="password" id="gPinIn" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+    <div class="row"><button class="btn" id="gPinOk" type="button">Buka</button><button class="btn ghost" id="gPinX" type="button">Tutup</button><span class="muted" id="gPinMsg"></span></div></div>
+  <div id="gBody" class="dlg" style="padding:0">
   <label>Kod murid<input type="text" id="gKod" maxlength="8"></label>
   <label>Pautan Google Apps Script (Web App)<input type="url" id="gUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
-  <label>Masa tahan untuk memilih (dwell)<select id="gDwell"><option value="800">0.8 saat</option><option value="1200" selected>1.2 saat</option><option value="1600">1.6 saat</option><option value="2000">2.0 saat</option></select></label>
-  <label>Susunan suku kata dalam Alami<select id="gSusun"><option value="zon" selected>Zon: pertama di kiri, kedua di kanan</option><option value="rawak">Rawak (untuk perbandingan)</option></select></label>
+  <label>Masa tahan untuk memilih (dwell)<select id="gDwell"><option value="800">0.8 saat</option><option value="1200">1.2 saat</option><option value="1600" selected>1.6 saat (disyorkan)</option><option value="2000">2.0 saat</option></select></label>
+  <fieldset style="min-width:0;border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:10px"><legend><b>Kajian</b></legend>
+  <label>Fasa kajian<select id="gKajian"><option value="biasa">Biasa: Ujian Awal ➜ Alami ➜ … ➜ Ujian Akhir</option><option value="garis_dasar">Garis dasar: Cabaran (probe) sahaja</option><option value="intervensi">Intervensi: Cabaran ➜ Alami ➜ Renung ➜ Faham ➜ Cuba</option><option value="pengekalan">Pengekalan: Cabaran (probe) sahaja</option></select></label>
+  <label>Lokasi<select id="gLokasi"><option value="sekolah">Sekolah (bersama guru/penyelidik)</option><option value="rumah">Rumah (latihan sahaja; tiada probe)</option></select></label>
+  <label>Susunan suku kata dalam Alami<select id="gSusun"><option value="zon" selected>Zon: pertama di kiri, kedua di kanan</option><option value="rawak">Campur (keadaan kawalan)</option><option value="selang">Berselang-seli ikut sesi (zon / campur)</option></select></label>
+  <label>Had masa sehari<select id="gHad"><option value="0">Tiada had</option><option value="10">10 minit</option><option value="15">15 minit</option><option value="20">20 minit</option><option value="30">30 minit</option></select></label>
+  <label>PIN guru (kosongkan jika tiada)<input type="text" id="gPin" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+  <div id="gHist" style="overflow-x:auto"></div>
+  <div class="row"><label style="flex-direction:row;align-items:center;gap:8px">Pergi ke sesi ke-<input type="number" id="gGoN" min="1" max="99" style="width:5em;font:inherit;padding:6px;border-radius:8px;border:2px solid var(--line)"></label><button class="btn ghost" id="gGo" type="button">Pergi</button></div>
+  <div class="row"><button class="btn ghost" id="gSesi" type="button">Mula sesi baharu untuk murid ini</button></div>
+  </fieldset>
   <label>Kelajuan suara<select id="gRate"><option value="0.7">Perlahan</option><option value="0.85" selected>Sederhana</option><option value="1">Biasa</option></select></label>
   <div class="row"><button class="btn ghost" id="gTest" type="button">Uji hantar</button><span class="muted" id="gStat"></span></div>
-  <div class="row"><button class="btn ghost" id="gCsv" type="button">⬇ Muat turun CSV</button><button class="btn ghost" id="gClr" type="button">Padam data peranti</button></div>
+  <div class="row"><button class="btn ghost" id="gCsv" type="button">⬇ Muat turun CSV</button><button class="btn ghost" id="gClr" type="button">Padam data peranti</button><button class="btn ghost" id="gProg" type="button">Set semula kemajuan murid ini</button></div>
   <div id="gSum" class="muted"></div>
   <button class="btn" id="gOk" type="button">Simpan</button>
+  </div>
 </div></dialog>
 
 <script type="module">
@@ -189,18 +261,56 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 /* ================= KANDUNGAN (Buku Kerja LINUS Konstruk 2: suku kata KV, dua suku kata) ================= */
-const ALAMI=[ // bina perkataan dari dua suku kata; 2 pengganggu
-  {w:"baju",s:["ba","ju"],d:["bu","ja"],p:"👕"},
-  {w:"buku",s:["bu","ku"],d:["du","ka"],p:"📘"},
-  {w:"ceri",s:["ce","ri"],d:["ci","ra"],p:"🍒"},
-  {w:"kuda",s:["ku","da"],d:["ka","ba"],p:"🐴"},
-  {w:"topi",s:["to","pi"],d:["ta","bi"],p:"🎩"}];
-const CUBA=[ // konteks baharu: baca label di kedai (label tanpa gambar)
-  {w:"kopi",p:"☕",d:["piko","kipo"]},
-  {w:"susu",p:"🥛",d:["sasu","sisu"]},
-  {w:"sate",p:"🍢",d:["tesa","sati"]},
-  {w:"labu",p:"🎃",d:["bula","lagu"]},
-  {w:"kiwi",p:"🥝",d:["wiki","kawi"]}];
+/* Bank perkataan KV+KV (Buku Kerja LINUS Konstruk 2 dan perkataan lazim bergambar).
+   LATIH: diajar dalam Alami (4 sepatah sesi, bergilir). KEDAI: label dalam Cuba.
+   GEN: TIDAK pernah diajar; hanya dalam Cabaran (probe) untuk mengukur generalisasi. */
+const LATIH=[["baju","👕"],["buku","📘"],["kuda","🐴"],["topi","🎩"],["roti","🍞"],["gigi","🦷"],["kaki","🦶"],["mata","👁️"],
+             ["nasi","🍚"],["ceri","🍒"],["bumi","🌍"],["palu","🔨"],["dadu","🎲"],["bola","⚽"],["batu","🪨"],["sate","🍢"]];
+const KEDAI=[["kopi","☕"],["susu","🥛"],["labu","🎃"],["kiwi","🥝"],["cili","🌶️"],["madu","🍯"],["teko","🫖"],["jeli","🍮"]];
+const GEN=[["lori","🚚"],["kayu","🪵"],["bulu","🪶"],["tali","🪢"],["pita","🎀"],["hati","❤️"],["raga","🧺"],["tiga","3️⃣"]];
+const BLOK=2; // perkataan bagi setiap blok AR sebelum jeda
+// Pengganggu dijana mengikut jenis ralat disleksia: cermin (b/d/p), vokal, konsonan.
+const MIR={b:"d",d:"b",p:"b",q:"p"},KON={k:"g",g:"k",t:"d",m:"n",n:"m",s:"c",c:"s",l:"r",r:"l",j:"c",h:"k",w:"y",y:"w",b:"p",d:"t",p:"t"},VSW={a:"u",u:"a",i:"e",e:"i",o:"u"};
+const MIRSET=new Set(["bd","db","bp","pb","dq","qd","pq","qp"]);
+function distract(sy,type,avoid){const c=sy[0],v=sy[1],c2=[];
+  if(type==="cermin"&&MIR[c])c2.push(MIR[c]+v);
+  if(type==="konsonan")c2.push((KON[c]||"m")+v);
+  c2.push(c+VSW[v],(KON[c]||"m")+v,c+(v==="a"?"o":"a"));
+  return c2.find(x=>!avoid.includes(x));}
+function mkWord([w,p],i){const s=[w.slice(0,2),w.slice(2)],av=s.slice();
+  const d0=distract(s[0],i%2?"vokal":"cermin",av);av.push(d0);const d1=distract(s[1],i%2?"cermin":"konsonan",av);
+  return {w,p,s,d:[d0,d1]};}
+function mkLabel([w,p],i){const s0=w.slice(0,2),s1=w.slice(2),out=[];
+  let r=s1+s0;if(r===w)r=s0[0]+VSW[s0[1]]+s1;out.push(r);
+  let x=s0[0]+s1[1]+s1[0]+s0[1];if(x===w||out.includes(x))x=s0+s1[0]+VSW[s1[1]];out.push(x);
+  return {w,p,d:out};}
+// Pengelasan ralat: terbalik urutan, salah zon, cermin b/d, salah vokal, salah konsonan.
+function jenisRalat(need,pick,other,zoneWrong){
+  if(!pick||pick===need)return "";
+  if(other&&pick===other)return "terbalik_urutan";
+  if(zoneWrong)return "salah_zon";
+  const c=need[0],v=need.slice(1),pc=pick[0],pv=pick.slice(1);
+  if(pv===v&&MIRSET.has(c+pc))return "cermin_bd";
+  if(pc===c&&pv!==v)return "salah_vokal";
+  if(pv===v)return "salah_konsonan";
+  return "lain";}
+function ralatPerkataan(w,pick){if(pick===w)return "";const a=w.slice(0,2),b=w.slice(2);
+  if(pick===b+a)return "terbalik_urutan";
+  const pa=pick.slice(0,2),pb=pick.slice(2);
+  return pa!==a?jenisRalat(a,pa):jenisRalat(b,pb);}
+// Rawak berbiji (seed) supaya set perkataan setiap sesi tetap sama walaupun aplikasi dibuka semula.
+const hashS=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
+const shuffleS=(a,seed)=>{const r=rng(seed);a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const nSesi=()=>Math.max(1,ST.n||1);
+// Alami: 4 perkataan bagi setiap sesi, bergilir supaya semua 16 perkataan digunakan dalam 4 sesi.
+function alamiWords(n){n=n||nSesi();const perm=shuffleS(LATIH.map(mkWord),hashS("A"+CFG.kod));const k=((n-1)*4)%perm.length;return perm.slice(k,k+4);}
+function cubaWords(){const perm=shuffleS(KEDAI.map(mkLabel),hashS("C"+CFG.kod));const k=((nSesi()-1)*4)%perm.length;return perm.slice(k,k+4);}
+// Cabaran (probe) setara: 5 perkataan LATIH dipilih rawak (berbiji) + 3 perkataan GEN.
+function probeItems(){const sd=hashS("P"+CFG.kod+"#"+nSesi());
+  const L=shuffleS(LATIH.map(mkWord),sd).slice(0,5).map(x=>Object.assign(x,{jenis:"latih"}));
+  const G=shuffleS(GEN.map(mkWord),sd+7).slice(0,3).map(x=>Object.assign(x,{jenis:"gen"}));
+  return shuffleS(L.concat(G),sd+13);}
 const UJI=[ // sama untuk ujian awal dan akhir (susunan dikocok)
   {id:"U1",k:"awal",p:"👁️",w:"mata",q:"Suku kata AWAL untuk gambar ini?",o:["ma","na"],a:"ma"},
   {id:"U2",k:"awal",p:"🍚",w:"nasi",q:"Suku kata AWAL untuk gambar ini?",o:["na","ma"],a:"na"},
@@ -213,25 +323,31 @@ const UJI=[ // sama untuk ujian awal dan akhir (susunan dikocok)
 
 /* ================= TETAPAN & DATA ================= */
 const CK="jsk-cfg", LK="jsk-log";
-let CFG={kod:"",url:"",dwell:1200,rate:.85,susun:"zon"};
+let CFG={kod:"",url:"",dwell:1600,rate:.85,susun:"zon",kajian:"biasa",lokasi:"sekolah",had:0,pin:""};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CK)||"{}"));}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify(CFG));}catch(e){}};
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem(LK)||"[]");}catch(e){LOG=[];}
-let QUEUE=[];
+const QK="jsk-q";let QUEUE=[];try{QUEUE=JSON.parse(localStorage.getItem(QK)||"[]");}catch(e){QUEUE=[];}
+const saveQ=()=>{try{localStorage.setItem(QK,JSON.stringify(QUEUE));}catch(e){}};
 const SID=Date.now().toString(36);
 const DEV=/Android/i.test(navigator.userAgent)?"android":/iPhone|iPad/i.test(navigator.userAgent)?"ios":"lain";
 function log(o){
-  const r=Object.assign({masa:new Date().toISOString(),kod:CFG.kod||"-",sesi:SID,peranti:DEV,fasa:"",item:"",sasaran:"",pilihan:"",betul:"",cubaan:"",masa_ms:"",dengar:"",petunjuk:"",mod:"",imbasan:"",catatan:""},o);
-  LOG.push(r);QUEUE.push(r);
+  const r=Object.assign({masa:new Date().toISOString(),kod:CFG.kod||"-",sesi:SID,sesi_no:CFG.kod?nSesi():"",fasa_kajian:CFG.kajian,lokasi:CFG.lokasi,susunan:susunanSesi(),set_item:"",
+    peranti:DEV,fasa:"",item:"",sasaran:"",pilihan:"",betul:"",cubaan:"",masa_ms:"",dengar:"",petunjuk:"",mod:"",imbasan:"",jenis_ralat:"",imbasan_label:"",sisi_pertama:"",putaran_deg:"",dwell_batal:"",catatan:""},o);
+  if(r.imbasan&&r.ke_kanan===undefined){const q=String(r.imbasan).split(">").map(Number);let k=0,l=0;for(let i=1;i<q.length;i++){if(q[i]>q[i-1])k++;else if(q[i]<q[i-1])l++;}r.ke_kanan=k;r.ke_kiri=l;}
+  if(r.ke_kanan===undefined){r.ke_kanan="";r.ke_kiri="";}
+  LOG.push(r);QUEUE.push(r);saveQ();
   try{localStorage.setItem(LK,JSON.stringify(LOG));}catch(e){}
 }
 async function flush(){
   if(!CFG.url||!QUEUE.length)return;
-  const rows=QUEUE.splice(0,QUEUE.length);
+  // Baris yang belum dihantar disimpan dalam telefon; jika tiada internet, dihantar semula kemudian.
+  if(navigator.onLine===false)return;
+  const rows=QUEUE.splice(0,Math.min(QUEUE.length,200));saveQ();
   try{await fetch(CFG.url,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({rows})});}
-  catch(e){QUEUE.unshift(...rows);}
+  catch(e){QUEUE.unshift(...rows);saveQ();}
 }
-setInterval(flush,8000);
+setInterval(flush,8000);addEventListener("online",flush);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush();});
 
 /* ================= SUARA ================= */
@@ -245,19 +361,67 @@ function say(t,rate){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)say(b.dataset.say);});
 
 /* ================= ALIRAN ================= */
-const FLOW=[["pra","Ujian Awal"],["alami","1 Alami"],["renung","2 Renung"],["faham","3 Faham"],["cuba","4 Cuba"],["pasca","Ujian Akhir"]];
-let ST={done:{},alamiRes:[]};
-function steps(cur){$("#steps").innerHTML=FLOW.map(([k,n])=>`<span class="${ST.done[k]?"done":k===cur?"on":""}">${ST.done[k]?"✓ ":""}${n}</span>`).join("");}
-function show(id){$$(".scr").forEach(s=>s.hidden=s.id!==id);window.scrollTo(0,0);}
-function nextStep(){const n=FLOW.find(([k])=>!ST.done[k]);if(!n){tamat();return;}
-  ({pra:()=>ujian("pra"),alami:()=>intro("alami"),renung:renung,faham:faham,cuba:()=>intro("cuba"),pasca:()=>ujian("pasca")})[n[0]]();}
-function home(){show("sMula");steps("");$("#kod").value=CFG.kod||"";const n=LOG.filter(r=>r.kod===CFG.kod).length;$("#sumMula").textContent=CFG.kod?`Rekod tersimpan untuk ${CFG.kod}: ${n} baris.${CFG.url?"":" Pautan Google Sheet belum ditetapkan (⚙)."}`:"";}
-$("#goMula").onclick=()=>{const k=$("#kod").value.trim().toUpperCase();if(!k){$("#kod").focus();say("Guru, sila isi kod murid.");return;}CFG.kod=k;saveCfg();log({fasa:"mula",catatan:"sesi bermula"});nextStep();};
+const FLOW_BIASA=[["pra","Ujian Awal"],["alami","1 Alami"],["renung","2 Renung"],["faham","3 Faham"],["cuba","4 Cuba"],["pasca","Ujian Akhir"]];
+const FLOW_INT=[["alami","1 Alami"],["renung","2 Renung"],["faham","3 Faham"],["cuba","4 Cuba"]];
+// Aliran ikut fasa kajian. Di rumah: latihan sahaja, tiada probe (probe hanya di sekolah).
+function flow(){if(CFG.lokasi==="rumah")return FLOW_INT;
+  if(CFG.kajian==="garis_dasar"||CFG.kajian==="pengekalan")return [["probe","🎯 Cabaran"]];
+  if(CFG.kajian==="intervensi")return [["probe","🎯 Cabaran"]].concat(FLOW_INT);
+  return FLOW_BIASA;}
+let ST={done:{},alamiRes:[],skor:{},n:0,tarikh:"",saat:0};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function susunanSesi(){if(CFG.susun!=="selang")return CFG.susun==="rawak"?"campur":"zon";
+  return (nSesi()+hashS(CFG.kod))%2?"campur":"zon";}
+const PK=k=>"jsk-prog-"+k;
+// Kemajuan murid: Ujian Awal/Akhir kekal; fasa lain diset semula setiap hari baharu (sesi baharu, nombor sesi +1).
+function loadProg(k){let o=null;try{o=JSON.parse(localStorage.getItem(PK(k))||"null");}catch(e){}
+  ST.done=(o&&o.done)||{};ST.skor=(o&&o.skor)||{};ST.n=(o&&o.n)||0;ST.tarikh=(o&&o.tarikh)||"";ST.saat=(o&&o.saat)||0;
+  ST.hist=(o&&o.hist)||{};ST.max=Math.max((o&&o.max)||0,ST.n);
+  if(ST.tarikh!==today())newDay();}
+function newDay(){const keep=["pra","pasca"],d={},sk={};keep.forEach(x=>{if(ST.done[x])d[x]=true;if(ST.skor[x])sk[x]=ST.skor[x];});
+  ST.done=d;ST.skor=sk;ST.n=Math.max(ST.max||0,ST.n||0)+1;ST.max=ST.n;ST.tarikh=today();ST.saat=0;ST.alamiRes=[];}
+// Sejarah sesi: fasa yang selesai dan markah Cabaran bagi setiap nombor sesi.
+function rekodSejarah(){if(!ST.n)return;ST.hist=ST.hist||{};const h=ST.hist[ST.n]||{};
+  ST.hist[ST.n]={t:h.t&&h.t!==ST.tarikh?h.t+", "+ST.tarikh:ST.tarikh,d:[...new Set((h.d||[]).concat(Object.keys(ST.done).filter(x=>x!=="pra"&&x!=="pasca")))],p:ST.skor.probe||h.p||""};ST.max=Math.max(ST.max||0,ST.n);}
+// Guru pilih sesi tertentu (contohnya ulang sesi 2 atau lompat ke sesi 5). Fasa harian bermula semula.
+function pergiSesi(N){const keep={},sk={};["pra","pasca"].forEach(x=>{if(ST.done[x])keep[x]=true;if(ST.skor[x])sk[x]=ST.skor[x];});
+  const ulang=!!(ST.hist&&ST.hist[N]);ST.n=N;ST.max=Math.max(ST.max||0,N);ST.done=keep;ST.skor=sk;ST.tarikh=today();ST.alamiRes=[];saveProg();
+  log({fasa:"navigasi",item:"tukar_sesi",pilihan:String(N),catatan:ulang?"ulang sesi "+N:"pergi ke sesi "+N});}
+function saveProg(){if(!CFG.kod)return;rekodSejarah();try{localStorage.setItem(PK(CFG.kod),JSON.stringify({done:ST.done,skor:ST.skor,n:ST.n,max:ST.max,hist:ST.hist,tarikh:ST.tarikh,saat:ST.saat,t:Date.now()}));}catch(e){}}
+function resetProg(k){try{localStorage.removeItem(PK(k));}catch(e){}ST.done={};ST.skor={};ST.alamiRes=[];ST.n=0;ST.max=0;ST.hist={};ST.tarikh="";ST.saat=0;if(k===CFG.kod)newDay();}
+// Masa aktif sehari (untuk had masa di rumah): dikira setiap 15 saat ketika murid berada dalam aktiviti.
+setInterval(()=>{if(!CFG.kod||document.visibilityState!=="visible")return;if(!$("#sMula").hidden||!$("#sTamat").hidden)return;
+  if(ST.tarikh!==today())newDay();ST.saat+=15;saveProg();},15000);
+const overLimit=()=>CFG.had>0&&ST.saat>=CFG.had*60;
+function steps(cur){$("#steps").innerHTML=flow().map(([k,n])=>`<button type="button" data-go="${k}" class="${ST.done[k]?"done":k===cur?"on":""}" title="Pergi ke ${n}">${ST.done[k]?"✓ ":""}${n}${ST.skor[k]?" ("+ST.skor[k]+")":""}</button>`).join("");}
+// Ketik mana-mana fasa untuk terus ke fasa itu (contohnya langkau Ujian Awal yang sudah dibuat).
+$("#steps").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;
+  if(!CFG.kod){const k=$("#kod").value.trim().toUpperCase();if(!k){$("#kod").focus();say("Guru, sila isi kod murid.");return;}CFG.kod=k;saveCfg();loadProg(k);saveProg();}
+  log({fasa:"navigasi",item:b.dataset.go,catatan:"lompat ke fasa"});goPhase(b.dataset.go);});
+function show(id){$$(".scr").forEach(s=>s.hidden=s.id!==id);steps(id==="sMula"?"":ST.cur);window.scrollTo(0,0);}
+function goPhase(k){if(R)stopAR();({probe:probe,pra:()=>ujian("pra"),alami:()=>intro("alami"),renung:renung,faham:faham,cuba:()=>intro("cuba"),pasca:()=>ujian("pasca")})[k]();}
+// Teruskan ke fasa seterusnya yang belum selesai, selepas fasa semasa.
+function nextStep(){saveProg();if(overLimit()){cukup();return;}const F=flow(),ci=F.findIndex(([k])=>k===ST.cur);
+  const n=F.find(([k],i)=>i>ci&&!ST.done[k]);if(!n){tamat();return;}goPhase(n[0]);}
+function home(){ST.cur="";show("sMula");$("#kod").value=CFG.kod||"";progInfo();const n=LOG.filter(r=>r.kod===CFG.kod).length;$("#sumMula").textContent=CFG.kod?`Rekod tersimpan untuk ${CFG.kod}: ${n} baris.${CFG.url?"":" Pautan Google Sheet belum ditetapkan (⚙)."}`:"";}
+function progInfo(){const k=$("#kod").value.trim().toUpperCase();if(!k){$("#progMula").hidden=true;return;}
+  loadProg(k);steps("");const dn=flow().filter(([x])=>ST.done[x]);
+  const lepas=Object.keys(ST.hist||{}).map(Number).filter(n=>n!==ST.n).sort((a,b)=>a-b);
+  $("#progMula").hidden=!dn.length&&!lepas.length;
+  $("#progTxt").innerHTML=`<b>${k}</b> · <b>sesi ke-${ST.n}</b> hari ini.`+(dn.length?` Sudah selesai: ${dn.map(([x,n])=>n+(ST.skor[x]?" ("+ST.skor[x]+")":"")).join(", ")}. Tekan Mula untuk teruskan, atau ketik fasa di atas.`:"")+
+    (lepas.length?`<br><span class="muted">Sesi lepas: ${lepas.map(n=>{const h=ST.hist[n];return `${n}${h.d.length?" ✓":""}${h.p?" ("+h.p+")":""}`;}).join(" · ")}. Tukar sesi melalui ⚙.</span>`:"");}
+$("#kod").addEventListener("change",progInfo);$("#kod").addEventListener("blur",progInfo);
+$("#goMula").onclick=()=>{const k=$("#kod").value.trim().toUpperCase();if(!k){$("#kod").focus();say("Guru, sila isi kod murid.");return;}
+  CFG.kod=k;saveCfg();loadProg(k);saveProg();log({fasa:"mula",catatan:"sesi bermula; sudah selesai: "+(Object.keys(ST.done).join("|")||"-")});ST.cur="";nextStep();};
+const RST='<span class="ic">🔄</span>Set semula kemajuan kod ini';
+$("#progReset").onclick=()=>{const b=$("#progReset"),k=$("#kod").value.trim().toUpperCase();
+  if(!b.dataset.arm){b.dataset.arm=1;b.innerHTML='<span class="ic">⚠️</span>Tekan lagi untuk set semula';setTimeout(()=>{b.innerHTML=RST;delete b.dataset.arm;},4000);return;}
+  resetProg(k);log({fasa:"navigasi",item:"set_semula",catatan:"kemajuan "+k+" diset semula"});delete b.dataset.arm;b.innerHTML=RST;progInfo();steps("");};
 
 /* ---------- UJIAN AWAL / AKHIR ---------- */
 async function ujian(kind){
-  show("sUji");$("#ujiT").textContent=kind==="pra"?"Ujian Awal":"Ujian Akhir";
-  const items=shuffle(UJI);
+  ST.cur=kind;show("sUji");$("#ujiT").textContent=kind==="pra"?"Ujian Awal":"Ujian Akhir";
+  const items=shuffle(UJI);let skor=0;
   for(let i=0;i<items.length;i++){
     const it=items[i];$("#ujiN").textContent=`${i+1} / ${items.length}`;$("#ujiP").style.width=(i/items.length*100)+"%";
     const res=await new Promise(res=>{
@@ -269,26 +433,116 @@ async function ujian(kind){
       $("#uSay").onclick=speak; if(it.audio)setTimeout(speak,300);
       $$("#ujiC .opt").forEach(b=>b.onclick=()=>{b.classList.add("sel");res({o:b.dataset.o,ms:Date.now()-t0,heard});});
     });
+    if(res.o===it.a)skor++;
     log({fasa:kind==="pra"?"ujian_awal":"ujian_akhir",item:it.id+"_"+it.k,sasaran:it.a,pilihan:res.o,betul:res.o===it.a?1:0,cubaan:1,masa_ms:res.ms,dengar:res.heard,mod:"sentuh"});
     await sleep(350);
   }
-  $("#ujiP").style.width="100%";ST.done[kind]=true;flush();
-  $("#ujiC").innerHTML=`<p class="big">Terima kasih! Ujian selesai. 👍</p><button class="btn" id="uNext">Teruskan ➜</button>`;
+  $("#ujiP").style.width="100%";ST.done[kind]=true;ST.skor[kind]=`${skor}/${items.length}`;saveProg();
+  log({fasa:kind==="pra"?"ujian_awal_markah":"ujian_akhir_markah",item:"markah",pilihan:`${skor}/${items.length}`,betul:skor,catatan:`${skor} betul daripada ${items.length}`});flush();
+  $("#ujiC").innerHTML=`<p class="big">Terima kasih! Ujian selesai. 👍</p><button class="btn" id="uNext"><span class="ic">▶️</span>Teruskan</button>`;
   say("Terima kasih. Ujian selesai.");$("#uNext").onclick=nextStep;
+}
+
+
+
+/* ---------- CABARAN (PROBE) setiap sesi: ukuran berulang untuk reka bentuk kes tunggal ----------
+   Dengar + gambar ➜ ketik dua suku kata ikut urutan. Tiada maklum balas betul/salah (ukuran neutral),
+   tiada zon kiri/kanan (supaya mengukur kemahiran murid, bukan bantuan susun atur). */
+async function probe(){
+  ST.cur="probe";show("sUji");$("#ujiT").textContent="🎯 Cabaran";
+  const items=probeItems(),setId="S"+nSesi()+":"+items.map(x=>x.w).join("|");let skor=0,sl=0,sg=0;
+  log({fasa:"probe",item:"set",set_item:setId,catatan:"set probe sesi "+nSesi()});
+  for(let i=0;i<items.length;i++){
+    const it=items[i];$("#ujiN").textContent=`${i+1} / ${items.length}`;$("#ujiP").style.width=(i/items.length*100)+"%";
+    const res=await new Promise(res=>{
+      const t0=Date.now();let heard=0,undo=0,pick=[];
+      const tiles=shuffle([it.s[0],it.s[1],it.d[0],it.d[1]]);
+      const draw=()=>{$("#ujiC").innerHTML=`<div class="row" style="justify-content:space-between"><div class="pic">${it.p}</div><button class="say" id="uSay" aria-label="Dengar">🔊</button></div>
+        <div class="slots" style="justify-content:center">${[0,1].map(k=>`<div class="slot${k===pick.length?" act":""}${pick[k]!=null?" pick":""}">${pick[k]!=null?tiles[pick[k]]:""}</div>${k?"":'<span class="arrow">➜</span>'}`).join("")}</div>
+        <div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${tiles.map((t,j)=>`<button class="opt" data-j="${j}" ${pick.includes(j)?"disabled style='opacity:.35'":""}>${t}</button>`).join("")}</div>
+        <button class="btn ghost" id="uUndo" ${pick.length?"":"hidden"}><span class="ic">↩️</span>Padam</button>`;
+        $("#uSay").onclick=speak;
+        $$("#ujiC .opt").forEach(b=>b.onclick=()=>{pick.push(+b.dataset.j);draw();if(pick.length===2)setTimeout(()=>res({p:pick.map(j=>tiles[j]),ms:Date.now()-t0,heard,undo}),450);});
+        $("#uUndo").onclick=()=>{pick.pop();undo++;draw();};};
+      const speak=()=>{heard++;say(it.w,.8);};
+      draw();setTimeout(speak,250);
+    });
+    const got=res.p.join(""),ok=got===it.w;if(ok){skor++;if(it.jenis==="gen")sg++;else sl++;}
+    const jr=ok?"":(res.p[0]===it.s[1]&&res.p[1]===it.s[0]?"terbalik_urutan":(res.p[0]!==it.s[0]?jenisRalat(it.s[0],res.p[0],it.s[1]):jenisRalat(it.s[1],res.p[1],it.s[0])));
+    log({fasa:"probe",item:`P${i+1}_${it.jenis}_${it.w}`,sasaran:it.s.join("+"),pilihan:res.p.join("+"),betul:ok?1:0,cubaan:1,masa_ms:res.ms,dengar:res.heard,mod:"sentuh",jenis_ralat:jr,set_item:setId,catatan:res.undo?`padam=${res.undo}`:""});
+    $("#ujiC").innerHTML=`<p class="big" style="text-align:center">👍</p>`;await sleep(500);
+  }
+  const nL=items.filter(x=>x.jenis==="latih").length,nG=items.length-nL;
+  $("#ujiP").style.width="100%";ST.done.probe=true;ST.skor.probe=`${skor}/${items.length}`;saveProg();
+  log({fasa:"probe_markah",item:"markah",pilihan:`${skor}/${items.length}`,betul:skor,set_item:setId,catatan:`latih ${sl}/${nL}; gen ${sg}/${nG}`});flush();
+  $("#ujiC").innerHTML=`<p class="big">Terima kasih! Cabaran selesai. 👍</p><button class="btn" id="uNext"><span class="ic">▶️</span>Teruskan</button>`;
+  say("Terima kasih. Cabaran selesai.");$("#uNext").onclick=nextStep;
+}
+
+/* ---------- DEMO SIMULASI ARAHAN (tanpa perlu membaca) ----------
+   Animasi berulang menunjukkan apa yang perlu dibuat: lihat gambar, halakan telefon ke kiri,
+   tahan, halakan ke kanan, tahan, perkataan siap. Langkah bergambar menyala serentak. */
+const DEMO_ALAMI={pic:"👕",slots:2,heads:[["1 ⬅",25,33],["➜ 2",75,33]],
+  sy:[["ba",25,50],["bu",25,78],["ja",75,50],["ju",75,78]],home:[50,64],
+  steps:[["👀","Lihat"],["⬅️","Kiri"],["⏳","Tahan"],["➡️","Kanan"],["⏳","Tahan"],["✅","Siap"]],
+  seq:[{st:0,cap:"👀 Lihat gambar",t:1500,f:"pic"},{st:1,cap:"⬅ Halakan ke kiri",t:1100,go:0},{st:2,cap:"⏳ Tahan sekejap",t:1300,dwell:0},{fill:[0,"ba"],t:600},
+       {st:3,cap:"➡ Halakan ke kanan",t:1100,go:3},{st:4,cap:"⏳ Tahan sekejap",t:1300,dwell:3},{fill:[1,"ju"],t:500},{st:5,cap:"✅ ba ➜ ju = baju",t:2400,sweep:1}]};
+const DEMO_CAMPUR={pic:"👕",slots:2,heads:[],
+  sy:[["ju",25,50],["ba",75,78],["bu",75,50],["ja",25,78]],home:[50,64],
+  steps:[["👀","Lihat"],["🎯","Pertama"],["⏳","Tahan"],["🎯","Kedua"],["⏳","Tahan"],["✅","Siap"]],
+  seq:[{st:0,cap:"👀 Lihat gambar",t:1500,f:"pic"},{st:1,cap:"🎯 Cari suku kata pertama",t:1100,go:1},{st:2,cap:"⏳ Tahan sekejap",t:1300,dwell:1},{fill:[0,"ba"],t:600},
+       {st:3,cap:"🎯 Cari suku kata kedua",t:1100,go:0},{st:4,cap:"⏳ Tahan sekejap",t:1300,dwell:0},{fill:[1,"ju"],t:500},{st:5,cap:"✅ ba ➜ ju = baju",t:2400,sweep:1}]};
+const DEMO_CUBA={pic:"☕",spk:1,slots:1,heads:[],
+  sy:[["piko",50,40],["kopi",50,62],["kipo",50,84]],home:[50,62],
+  steps:[["🔊","Dengar"],["🎯","Cari"],["⏳","Tahan"],["✅","Betul"]],
+  seq:[{st:0,cap:"🔊 Dengar",t:1600,f:"pic"},{st:1,cap:"🎯 Cari label",t:1100,go:0},{t:700},{t:1100,go:1},{st:2,cap:"⏳ Tahan sekejap",t:1300,dwell:1},{fill:[0,"kopi"],t:400},{st:3,cap:"✅ kopi",t:2200,sweep:1}]};
+function demo(box,c){
+  const tok={};box._tok=tok;
+  const live=()=>box._tok===tok&&box.isConnected&&!$("#sIntro").hidden;
+  box.innerHTML=`<div class="dh"><span class="dpic">${c.spk?"🔊":""}${c.pic}</span>${Array.from({length:c.slots},(_,i)=>(i?'<span class="darr">➜</span>':"")+'<span class="dslot"></span>').join("")}</div>`+
+    c.heads.map(h=>`<span class="dhd" style="left:${h[1]}%;top:${h[2]}%">${h[0]}</span>`).join("")+
+    c.sy.map(y=>`<span class="dsy" style="left:${y[1]}%;top:${y[2]}%">${y[0]}</span>`).join("")+
+    `<div class="dph"><span class="dhand">✋</span></div><div class="dret"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="#2F6FB3" stroke-width="1.6"/><circle class="drg" cx="20" cy="20" r="17" fill="none" stroke="#FFC233" stroke-width="3.2" stroke-dasharray="106.8" stroke-dashoffset="106.8" transform="rotate(-90 20 20)"/></svg></div>`;
+  $("#dsteps").style.gridTemplateColumns=`repeat(${c.steps.length},minmax(0,1fr))`;$("#dsteps").innerHTML=c.steps.map(s=>`<div class="dst"><b>${s[0]}</b>${s[1]}</div>`).join("");
+  const ph=box.querySelector(".dph"),rt=box.querySelector(".dret"),rg=box.querySelector(".drg"),pic=box.querySelector(".dpic"),sl=[...box.querySelectorAll(".dslot")],sy=[...box.querySelectorAll(".dsy")],st=[...$("#dsteps").children];
+  const at=(x,y)=>{for(const e of [ph,rt]){e.style.left=x+"%";e.style.top=y+"%";}};
+  const ring=on=>{rg.style.transition=on?"stroke-dashoffset 1.15s linear":"none";rg.style.strokeDashoffset=on?0:106.8;};
+  const W=ms=>new Promise(r=>setTimeout(r,ms));
+  const reset=()=>{at(...c.home);ring(false);pic.classList.remove("on");sl.forEach(e=>{e.textContent="";e.className="dslot";});sy.forEach(e=>e.className="dsy");st.forEach(e=>e.classList.remove("on"));$("#dcap").textContent="";};
+  (async()=>{
+    while(live()){
+      reset();await W(500);
+      for(const s of c.seq){
+        if(!live())return;
+        if(s.st!==undefined){st.forEach((e,i)=>e.classList.toggle("on",i===s.st));$("#dcap").textContent=s.cap;}
+        pic.classList.toggle("on",s.f==="pic");
+        if(s.go!==undefined){ring(false);sy.forEach(e=>e.classList.remove("hov"));at(c.sy[s.go][1],c.sy[s.go][2]);setTimeout(()=>sy[s.go]&&sy[s.go].classList.add("hov"),850);}
+        if(s.dwell!==undefined)ring(true);
+        if(s.fill){const[k,t]=s.fill;sl[k].textContent=t;sl[k].classList.add("fill");sy.forEach(e=>{if(e.classList.contains("hov")){e.classList.remove("hov");e.classList.add("ok");}});ring(false);}
+        if(s.sweep)sl.forEach(e=>e.classList.add("sweep"));
+        await W(s.t);
+      }
+    }
+  })();
 }
 
 /* ---------- INTRO AR ---------- */
 function intro(kind){
-  show("sIntro");steps(kind);
+  ST.cur=kind;show("sIntro");
   const A=kind==="alami";
   $("#inT").textContent=A?"1 · Alami":"4 · Cuba: di kedai";
-  const txt=A?"Lihat gambar. Cari suku kata. Halakan bulatan pada suku kata dan tahan sekejap. Suku kata pertama di sebelah kiri. Suku kata kedua di sebelah kanan. Gerak telefon dari kiri ke kanan.":
+  const Z=susunanSesi()==="zon";
+  const txt=A?(Z?"Lihat gambar. Cari suku kata. Halakan bulatan pada suku kata dan tahan sekejap. Suku kata pertama di sebelah kiri. Suku kata kedua di sebelah kanan. Gerak telefon dari kiri ke kanan.":
+      "Lihat gambar. Cari suku kata pertama, kemudian suku kata kedua. Halakan bulatan pada suku kata dan tahan sekejap."):
     "Kamu di kedai. Dengar barang yang perlu dibeli. Cari label yang betul. Baca label dari kiri ke kanan.";
-  $("#inC").innerHTML=A?`<div class="pic">📱 ➜ 🎯</div><p class="big">1. Lihat gambar.</p><p class="big">2. Halakan 🎯 pada suku kata. Tahan sekejap.</p><p class="big">3. Suku kata <b>pertama</b> di <b>kiri ⬅</b>. Suku kata <b>kedua</b> di <b>kanan ➜</b>.</p><p class="big">Gerak telefon <b>kiri ➜ kanan</b>.</p>`:
-    `<div class="pic">🛒</div><p class="big">Kamu di kedai.</p><p class="big">Dengar barang yang perlu dibeli. 🔊</p><p class="big">Cari <b>label</b> yang betul. Baca <b>kiri ➜ kanan</b>.</p>`;
+  $("#inC").innerHTML=`<div class="demo" id="demo"></div><div class="dsteps" id="dsteps"></div><p class="dcap" id="dcap"></p>`;
+  demo($("#demo"),A?(Z?DEMO_ALAMI:DEMO_CAMPUR):DEMO_CUBA);
   $("#inSay").onclick=()=>say(txt);setTimeout(()=>say(txt),300);
   $("#inGo").onclick=()=>startAR(kind,false);
   $("#inTouch").onclick=()=>startAR(kind,true);
+  // Di rumah, mod tenang (sentuh) dijadikan pilihan utama supaya lebih selamat tanpa pengawasan.
+  const H=CFG.lokasi==="rumah";$("#inGo").className=H?"btn ghost":"btn";$("#inTouch").className=H?"btn":"btn ghost";
+  $("#inGo").style.order=H?2:0;$("#inTouch").style.order=H?1:0;
 }
 
 /* ================= AR: kamera + ray casting dari tengah skrin ================= */
@@ -309,7 +563,10 @@ function onOri(e){if(e.alpha==null)return;ori.a=e.alpha;ori.b=e.beta;ori.g=e.gam
 function onScr(){screenOri=(screen.orientation&&screen.orientation.angle)||window.orientation||0;}
 addEventListener("orientationchange",onScr);onScr();
 const D=Math.PI/180;
-function applyOri(){eul.set(ori.b*D,ori.a*D,-ori.g*D,"YXZ");cam.quaternion.setFromEuler(eul);cam.quaternion.multiply(q1);cam.quaternion.multiply(q0.setFromAxisAngle(zee,-screenOri*D));}
+const qT=new THREE.Quaternion();
+// Penapis lancar: kamera mengikut telefon secara beransur-ansur supaya gegaran sensor tidak menggoncang suku kata.
+function applyOri(){eul.set(ori.b*D,ori.a*D,-ori.g*D,"YXZ");qT.setFromEuler(eul);qT.multiply(q1);qT.multiply(q0.setFromAxisAngle(zee,-screenOri*D));
+  if(!R.qInit){cam.quaternion.copy(qT);R.qInit=true;}else cam.quaternion.slerp(qT,.18);}
 // seret jika tiada giroskop
 let drag=null,yaw=0,pitch=0;
 gl.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,t:Date.now(),moved:false};});
@@ -329,26 +586,28 @@ function makeLabel(text,opt={}){
   while(x.measureText(text).width>W-50&&fs>40){fs-=8;x.font=`700 ${fs}px Andika, Verdana, Arial, sans-serif`;}
   x.fillText(text,W/2,H/2+6);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
-  const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));m.scale.set(W/H*.62,.62,1);return m;
+  const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));const sc=opt.sc||.42;m.scale.set(W/H*sc,sc,1);return m;
 }
 function clearObjs(){if(!R)return;R.objs.concat(R.deco||[]).forEach(o=>{scene.remove(o);o.material.map.dispose();o.material.dispose();});R.objs=[];R.deco=[];}
 // letak objek dalam satu barisan kiri→kanan di hadapan pandangan semasa
-function placeRow(labels,offs,heads){
+// Susun label dalam grid kecil di hadapan pandangan semasa. x = kiri(-)/kanan(+), y = atas(+)/bawah(-), dalam meter maya.
+// Grid sempit supaya telefon hanya perlu digerakkan sedikit, dan dalam mod tenang semua label muat dalam skrin.
+function placeGrid(cells,heads){
   cam.updateMatrixWorld();
   const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);f.y=Math.max(-.6,Math.min(.6,f.y));
-  const flat=new THREE.Vector3(f.x,0,f.z).normalize(),right=new THREE.Vector3().crossVectors(flat,new THREE.Vector3(0,1,0)).normalize();
-  const n=labels.length,gap=n>=4?1.05:1.25,dist=3;
-  labels.forEach((m,i)=>{const off=offs?offs[i]:(i-(n-1)/2)*gap;m.position.copy(f.clone().multiplyScalar(dist)).add(right.clone().multiplyScalar(off));m.userData.pos=i;scene.add(m);R.objs.push(m);});
-  // tajuk zon (bukan sasaran sinar)
-  (heads||[]).forEach(h=>{h.m.position.copy(f.clone().multiplyScalar(dist)).add(right.clone().multiplyScalar(h.off)).add(new THREE.Vector3(0,.62,0));scene.add(h.m);R.deco.push(h.m);});
+  const flat=new THREE.Vector3(f.x,0,f.z).normalize(),right=new THREE.Vector3().crossVectors(flat,new THREE.Vector3(0,1,0)).normalize(),up=new THREE.Vector3(0,1,0);
+  const dist=R.touch?3.6:3.2,c0=f.clone().multiplyScalar(dist);
+  const at=(x,y)=>c0.clone().add(right.clone().multiplyScalar(x)).add(up.clone().multiplyScalar(y));
+  cells.forEach(c=>{c.m.position.copy(at(c.x,c.y));c.m.userData.pos=c.pos;scene.add(c.m);R.objs.push(c.m);});
+  (heads||[]).forEach(h=>{h.m.position.copy(at(h.x,h.y));scene.add(h.m);R.deco.push(h.m);});
 }
 // Zon kiri = calon suku kata pertama, zon kanan = calon suku kata kedua. Zon yang belum tiba dimalapkan.
 function zoneDim(){if(!R||!R.zones)return;R.objs.forEach(m=>{if(m.userData.used)return;m.material.opacity=m.userData.zone===R.slot?1:.4;});
   (R.deco||[]).forEach(h=>{h.material.opacity=h.userData.zone===R.slot?1:.35;});}
 
-async function startAR(kind,touch){
-  log({fasa:kind,catatan:"AR dibuka; susunan="+(kind==="alami"?CFG.susun:"rawak"),mod:touch?"sentuh":"kamera"});
-  R={kind,touch,objs:[],i:0,hover:null,hoverT:0,lock:false,scan:[],lastPos:null,camOk:false,gyro:false};
+async function startAR(kind,touch,startI){
+  log({fasa:kind,catatan:"AR dibuka; susunan="+(kind==="alami"?susunanSesi():"rak"),mod:touch?"sentuh":"kamera",set_item:(kind==="alami"?alamiWords():cubaWords()).map(x=>x.w).join("|")});
+  R={kind,touch,objs:[],i:startI||0,start:startI||0,hover:null,hoverT:0,lock:false,scan:[],lastPos:null,camOk:false,gyro:false};
   $("#ar").hidden=false;resize();
   // giroskop (iOS perlu kebenaran)
   if(!touch){
@@ -359,7 +618,8 @@ async function startAR(kind,touch){
   await sleep(500);R.gyro=ori.ok;
   if(!R.gyro){yaw=0;pitch=0;}
   $("#arMode").textContent=(R.camOk?"📷 kamera":"🖼️ tanpa kamera")+" · "+(R.gyro?"gerak telefon":(touch?"sentuh":"seret / sentuh"));
-  $("#lr").innerHTML=R.gyro?"<b>← gerak telefon kiri ke kanan →</b>":"<b>← seret skrin kiri ke kanan, atau sentuh →</b>";
+  const Zx=kind==="alami"&&susunanSesi()==="zon";
+  $("#lr").innerHTML=R.gyro?(Zx?"<b>← gerak telefon perlahan-lahan, kiri ke kanan →</b>":"<b>gerak telefon perlahan-lahan</b>"):(Zx?"<b>Sentuh suku kata: kiri dahulu, kemudian kanan</b>":"<b>Sentuh suku kata pertama, kemudian kedua</b>");
   if(document.fonts&&document.fonts.load)try{await document.fonts.load("700 100px Andika");}catch(e){}
   loop();
   kind==="alami"?alamiItem():cubaItem();
@@ -379,11 +639,17 @@ function loop(){
   const ry=-(0.55*2-1);ray.setFromCamera(new THREE.Vector2(0,ry),cam);
   const hit=R.lock||R.touch?null:ray.intersectObjects(R.objs,false)[0];
   const o=hit?hit.object:null;
+  // jumlah putaran telefon (darjah) sejak item bermula: ukuran beban gerakan / risiko pening
+  {const fw=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion),az=Math.atan2(fw.x,-fw.z)/D,el=Math.asin(Math.max(-1,Math.min(1,fw.y)))/D;
+   if(R.pf){let da=az-R.pf[0];if(da>180)da-=360;if(da<-180)da+=360;const dd=Math.abs(da)+Math.abs(el-R.pf[1]);if(dd<60)R.rot+=dd;}R.pf=[az,el];}
   if(o!==R.hover){
-    if(R.hover)R.hover.scale.multiplyScalar(1/1.18);
+    if(R.hover){R.hover.scale.multiplyScalar(1/1.18);
+      // dwell dibatalkan: murid hampir memilih (≥35%) tetapi beralih ke label lain
+      const pr=(performance.now()-R.hoverT)/CFG.dwell;if(!R.hover.userData.used&&R.spent!==R.hover&&pr>=.35&&pr<1)R.batal++;}
     R.hover=o;R.hoverT=performance.now();R.spent=null;
-    if(o){o.scale.multiplyScalar(1.18);const p=o.userData.pos;if(R.lastPos!==p){R.scan.push(p);R.lastPos=p;}
-      if(R.kind==="alami"&&!o.userData.used){clearTimeout(R.sayT);R.sayT=setTimeout(()=>{if(R&&R.hover===o)say(o.userData.t);},250);}}
+    if(o){o.scale.multiplyScalar(1.18);const p=o.userData.pos;if(R.kind==="alami"&&R.lastPos!==p){R.scan.push(p);R.lastPos=p;}
+      if(!o.userData.used){if(R.scanLab[R.scanLab.length-1]!==o.userData.t)R.scanLab.push(o.userData.t);if(R.first==null)R.first=p;}
+      if(R.kind==="alami"&&!o.userData.used){clearTimeout(R.sayT);R.sayT=setTimeout(()=>{if(R&&R.hover===o)say(o.userData.t);},500);}}
   }
   let prog=0;
   if(o&&!o.userData.used&&R.spent!==o){prog=Math.min(1,(performance.now()-R.hoverT)/CFG.dwell);if(prog>=1){choose(o,"tahan");}}
@@ -393,27 +659,32 @@ function loop(){
 }
 function arfb(t,cls){$("#arfb").innerHTML=t?`<span class="${cls||""}">${t}</span>`:"";}
 // nisbah imbasan kiri→kanan: berapa banyak langkah imbasan bergerak ke kanan
+// medan tambahan bagi setiap baris Alami/Cuba
+const ITEMRESET=()=>{R.scanLab=[];R.first=null;R.rot=0;R.pf=null;R.batal=0;};
+const extra=()=>({imbasan_label:R.scanLab.join(">"),sisi_pertama:R.first==null?"":(R.kind==="alami"?(R.first?"kanan":"kiri"):["atas","tengah","bawah"][R.first]),putaran_deg:R.touch?0:Math.round(R.rot),dwell_batal:R.batal});
 const lrRatio=s=>{let r=0,n=0;for(let i=1;i<s.length;i++){if(s[i]!==s[i-1]){n++;if(s[i]>s[i-1])r++;}}return n?(r/n).toFixed(2):"";};
 
 /* ---------- ALAMI: bina perkataan (pilih suku kata ikut urutan) ---------- */
-const alamiOrder=ALAMI.slice();
 function alamiItem(){
-  if(!R)return;clearObjs();arfb("");
-  if(R.i>=alamiOrder.length){ST.done.alami=true;flush();stopAR();renung();return;}
-  const it=alamiOrder[R.i];R.it=it;R.slot=0;R.tries=0;R.wrong=0;R.heard=0;R.hint=0;R.t0=Date.now();R.scan=[];R.lastPos=null;
-  $("#task").innerHTML=`<div class="pic">${it.p}</div><div class="slots">${it.s.map((_,k)=>`<div class="slot${k===0?" act":""}" id="sl${k}"></div>${k<it.s.length-1?'<span class="arrow">➜</span>':""}`).join("")}</div><span class="muted">${R.i+1}/${alamiOrder.length}</span>`;
-  R.zones=CFG.susun!=="rawak";
+  if(!R)return;clearObjs();arfb("");const alamiOrder=alamiWords();
+  if(R.i>=alamiOrder.length){ST.done.alami=true;saveProg();flush();stopAR();renung();return;}
+  if(R.i>0&&R.i%BLOK===0&&R.i!==R.start){const t=R.touch,i=R.i;stopAR();jeda("alami",i,t);return;}
+  const it=alamiOrder[R.i];R.it=it;R.slot=0;R.tries=0;R.wrong=0;R.heard=0;R.hint=0;R.t0=Date.now();R.scan=[];R.lastPos=null;ITEMRESET();
+  $("#task").innerHTML=`<div class="pic">${it.p}</div><div class="slots">${it.s.map((_,k)=>`<div class="slot${k===0?" act":""}" id="sl${k}"></div>${k<it.s.length-1?'<span class="arrow">➜</span>':""}`).join("")}</div><span class="muted" style="text-align:center;line-height:1.2"><b>1 · Alami</b><br>${R.i+1} / ${alamiOrder.length}</span>`;
+  R.zones=susunanSesi()==="zon";
   if(R.zones){
     // kiri: suku kata pertama + pengganggunya; kanan: suku kata kedua + pengganggunya
-    const L=shuffle([it.s[0],it.d[0]]).map(t=>{const m=makeLabel(t);m.userData.t=t;m.userData.zone=0;return m;});
-    const Rt=shuffle([it.s[1],it.d[1]]).map(t=>{const m=makeLabel(t,{st:"#2E7D4F"});m.userData.t=t;m.userData.zone=1;return m;});
-    const h1=makeLabel("1 ⬅",{w:260,h:150,fs:90,bg:"#E5EFFA"});h1.userData.zone=0;h1.scale.multiplyScalar(.7);
-    const h2=makeLabel("➜ 2",{w:260,h:150,fs:90,bg:"#E2F3E8",st:"#2E7D4F"});h2.userData.zone=1;h2.scale.multiplyScalar(.7);
-    placeRow(L.concat(Rt),[-2.05,-1.0,1.0,2.05],[{m:h1,off:-1.52},{m:h2,off:1.52}]);
+    const L=shuffle([it.s[0],it.d[0]]).map(t=>{const m=makeLabel(t,{w:300});m.userData.t=t;m.userData.zone=0;return m;});
+    const Rt=shuffle([it.s[1],it.d[1]]).map(t=>{const m=makeLabel(t,{w:300,st:"#2E7D4F"});m.userData.t=t;m.userData.zone=1;return m;});
+    const h1=makeLabel("1 ⬅",{w:260,h:150,fs:90,bg:"#E5EFFA"});h1.userData.zone=0;h1.scale.multiplyScalar(.75);
+    const h2=makeLabel("➜ 2",{w:260,h:150,fs:90,bg:"#E2F3E8",st:"#2E7D4F"});h2.userData.zone=1;h2.scale.multiplyScalar(.75);
+    // zon kiri = lajur kiri, zon kanan = lajur kanan; dua pilihan bersusun atas-bawah dalam setiap zon
+    placeGrid([{m:L[0],x:-.56,y:.26,pos:0},{m:L[1],x:-.56,y:-.3,pos:0},{m:Rt[0],x:.56,y:.26,pos:1},{m:Rt[1],x:.56,y:-.3,pos:1}],
+              [{m:h1,x:-.56,y:.74},{m:h2,x:.56,y:.74}]);
     zoneDim();
   }else{
-    const labs=shuffle(it.s.concat(it.d)).map(t=>{const m=makeLabel(t);m.userData.t=t;return m;});
-    placeRow(labs);
+    const labs=shuffle(it.s.concat(it.d)).map(t=>{const m=makeLabel(t,{w:300});m.userData.t=t;return m;});
+    placeGrid(labs.map((m,i)=>({m,x:i<2?-.56:.56,y:i%2?-.3:.26,pos:i<2?0:1})));
   }
   setTimeout(()=>say(R.zones?"Bina perkataan untuk gambar ini. Suku kata pertama di kiri.":"Bina perkataan untuk gambar ini."),200);
 }
@@ -421,10 +692,10 @@ async function choose(o,how){
   if(!R||R.lock||o.userData.used)return;
   R.spent=o;
   if(R.kind==="cuba")return cubaChoose(o,how);
-  const it=R.it,need=it.s[R.slot];R.tries++;
+  const it=R.it,need=it.s[R.slot],other=it.s[1-R.slot];R.tries++;if(R.first==null)R.first=o.userData.pos;
   if(R.zones&&o.userData.zone!==R.slot){
     R.wrong++;o.userData.wobble=20;
-    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">"),catatan:"zon_salah"});
+    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">"),catatan:"zon_salah",jenis_ralat:jenisRalat(need,o.userData.t,other,true)||"salah_zon",...extra()});
     const m=R.slot===0?"Suku kata PERTAMA di sebelah KIRI ⬅":"Sekarang suku kata KEDUA di sebelah KANAN ➜";
     arfb(m,"hint");say(R.slot===0?"Suku kata pertama di sebelah kiri.":"Suku kata kedua di sebelah kanan.");
     setTimeout(()=>{if(R&&!R.lock)arfb("");},2200);return;
@@ -432,7 +703,7 @@ async function choose(o,how){
   if(o.userData.t===need){
     o.userData.used=true;o.material.opacity=.25;
     const s=$("#sl"+R.slot);s.textContent=need;s.classList.remove("act");s.classList.add("fill");
-    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:1,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">")});
+    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:1,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">"),...extra()});
     R.slot++;R.tries=0;R.t0=Date.now();
     if(R.slot<it.s.length){$("#sl"+R.slot).classList.add("act");zoneDim();say(need);arfb("Bagus! Sekarang suku kata seterusnya ➜","ok");setTimeout(()=>arfb(""),1600);return;}
     // perkataan lengkap: sapu kiri→kanan dengan bunyi
@@ -441,12 +712,12 @@ async function choose(o,how){
     await say(it.w,.8);
     arfb(`${it.p} ${it.w} ✓`,"ok");
     ST.alamiRes.push({w:it.w,p:it.p,wrong:R.wrong});
-    log({fasa:"alami",item:it.w,sasaran:it.w,pilihan:it.w,betul:1,catatan:`perkataan lengkap; salah=${R.wrong}`,petunjuk:R.hint,imbasan:R.scan.join(">"),masa_ms:"",mod:how,dengar:R.heard});
+    log({fasa:"alami",item:it.w,sasaran:it.w,pilihan:it.w,betul:1,catatan:`perkataan lengkap; salah=${R.wrong}`,petunjuk:R.hint,imbasan:R.scan.join(">"),masa_ms:"",mod:how,dengar:R.heard,...extra()});
     log({fasa:"alami",item:it.w+"_imbasan",catatan:"nisbah imbasan kiri ke kanan",pilihan:lrRatio(R.scan),imbasan:R.scan.join(">")});
-    await sleep(1400);R.lock=false;R.i++;alamiItem();
+    arfb(`${it.p} ${it.w} ✓ Rehatkan tangan sekejap…`,"ok");await sleep(2500);R.lock=false;R.i++;alamiItem();
   }else{
     R.wrong++;o.userData.wobble=20;
-    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">")});
+    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">"),jenis_ralat:jenisRalat(need,o.userData.t,other,false),...extra()});
     if(R.wrong>=2&&!R.hint){R.hint=1;const g=R.objs.find(m=>m.userData.t===need&&!m.userData.used);if(g){g.material.color.set("#FFE08A");g.material.opacity=1;}
       arfb(`Petunjuk: dengar 🔊 "${need}". Cari yang berwarna kuning.`,"hint");say(`Dengar. ${need}`);}
     else{arfb("Hampir! Dengar sekali lagi 🔊","hint");say(`Cuba lagi. ${it.s.join(" ")}`);}
@@ -455,35 +726,54 @@ async function choose(o,how){
 }
 
 /* ---------- CUBA: konteks baharu (kedai) – baca label ---------- */
-const cubaOrder=CUBA.slice();
 function cubaItem(){
-  if(!R)return;clearObjs();arfb("");
-  if(R.i>=cubaOrder.length){ST.done.cuba=true;flush();stopAR();ujian("pasca");return;}
-  const it=cubaOrder[R.i];R.it=it;R.tries=0;R.heard=0;R.hint=0;R.t0=Date.now();R.scan=[];R.lastPos=null;
-  $("#task").innerHTML=`<div class="pic">🛒${it.p}</div><div class="target">Cari: <button class="say" id="cSay" style="vertical-align:middle">🔊</button></div><span class="muted">${R.i+1}/${cubaOrder.length}</span>`;
+  if(!R)return;clearObjs();arfb("");const cubaOrder=cubaWords();
+  if(R.i>=cubaOrder.length){ST.done.cuba=true;saveProg();flush();stopAR();ujian("pasca");return;}
+  if(R.i>0&&R.i%BLOK===0&&R.i!==R.start){const t=R.touch,i=R.i;stopAR();jeda("cuba",i,t);return;}
+  const it=cubaOrder[R.i];R.it=it;R.tries=0;R.heard=0;R.hint=0;R.t0=Date.now();R.scan=[];R.lastPos=null;ITEMRESET();
+  $("#task").innerHTML=`<div class="pic">🛒${it.p}</div><div class="target">Cari: <button class="say" id="cSay" style="vertical-align:middle">🔊</button></div><span class="muted" style="text-align:center;line-height:1.2"><b>4 · Cuba</b><br>${R.i+1} / ${cubaOrder.length}</span>`;
   $("#cSay").onclick=()=>{R.heard++;say(it.w);};
   const labs=shuffle([it.w].concat(it.d)).map(t=>{const m=makeLabel(t,{bg:"#FFF7E0",st:"#B86E00"});m.userData.t=t;return m;});
-  placeRow(labs);
+  // rak kedai: tiga label bersusun atas-bawah (arah kiri-kanan diuji dalam label itu sendiri)
+  placeGrid(labs.map((m,i)=>({m,x:0,y:.6-i*.6,pos:i})));
   setTimeout(()=>{R.heard++;say(`Cari ${it.w}`);},250);
 }
 async function cubaChoose(o,how){
-  const it=R.it;R.tries++;
+  const it=R.it;R.tries++;if(R.first==null)R.first=o.userData.pos;
   const ok=o.userData.t===it.w;
-  log({fasa:"cuba",item:it.w,sasaran:it.w,pilihan:o.userData.t,betul:ok?1:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">"),catatan:"nisbah kiri ke kanan="+lrRatio(R.scan)});
-  if(ok){R.lock=true;o.material.color.set("#BFE8CC");arfb(`${it.p} ${it.w} ✓ Masuk troli!`,"ok");await say(it.w,.8);await sleep(900);R.lock=false;R.i++;cubaItem();}
+  log({fasa:"cuba",item:it.w,sasaran:it.w,pilihan:o.userData.t,betul:ok?1:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,jenis_ralat:ok?"":ralatPerkataan(it.w,o.userData.t),...extra()});
+  if(ok){R.lock=true;o.material.color.set("#BFE8CC");arfb(`${it.p} ${it.w} ✓ Masuk troli!`,"ok");await say(it.w,.8);arfb(`${it.p} ${it.w} ✓ Rehatkan tangan sekejap…`,"ok");await sleep(2200);R.lock=false;R.i++;cubaItem();}
   else{o.userData.wobble=20;
     if(R.tries>=2&&!R.hint){R.hint=1;arfb(`Petunjuk: ${it.w.slice(0,2)} … dahulu, kemudian ${it.w.slice(2)}. Baca kiri ➜ kanan.`,"hint");say(`${it.w.slice(0,2)}. ${it.w.slice(2)}. ${it.w}`,.7);}
     else{arfb(`Itu "${o.userData.t}". Baca kiri ➜ kanan. Cuba lagi.`,"hint");say(`Itu ${o.userData.t}. Cuba lagi.`);}
     setTimeout(()=>{if(R&&!R.lock)arfb("");},2400);}
 }
 
+/* ---------- JEDA antara blok: rehat mata, nafas, semak pening ---------- */
+function jeda(kind,nextI,wasTouch){
+  ST.cur=kind;show("sJeda");
+  const t0=Date.now(),MIN=window.__jedaMin!=null?window.__jedaMin:20;let pick=null,left=MIN;
+  say("Rehat sekejap. Letak telefon. Pandang jauh. Tarik nafas perlahan-lahan.");
+  $$("#jedaQ .opt").forEach(b=>{b.classList.remove("sel");b.onclick=()=>{$$("#jedaQ .opt").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");pick=b.dataset.v;
+    $("#jedaCalm").hidden=!(pick!=="tidak"&&!wasTouch);upd();};});
+  $("#jedaCalm").hidden=true;
+  let br=0;const bt=setInterval(()=>{br=1-br;$("#breathT").textContent=br?"Hembus":"Tarik nafas";},4000);$("#breathT").textContent="Tarik nafas";
+  // Butang sentiasa boleh ditekan; kiraan saat hanya panduan.
+  const upd=()=>{$("#jedaGo").disabled=false;$("#jedaT").textContent=left>0?`Cadangan rehat: ${left} saat lagi`:"Teruskan bila kamu sedia";};
+  const tm=setInterval(()=>{left--;upd();if(left<=0)clearInterval(tm);},1000);upd();
+  const go=calm=>{clearInterval(tm);clearInterval(bt);
+    log({fasa:"rehat",item:`${kind}_selepas_${nextI}`,pilihan:pick||"tidak dijawab",masa_ms:Date.now()-t0,mod:calm?"sentuh":(wasTouch?"sentuh":"kamera"),catatan:calm?"tukar ke mod tenang":""});flush();
+    if(overLimit()){cukup();return;}startAR(kind,calm||wasTouch,nextI);};
+  $("#jedaGo").onclick=()=>go(false);$("#jedaCalm").onclick=()=>go(true);
+}
+
 /* ---------- RENUNG: ringkas, bergambar ---------- */
 async function renung(){
-  show("sRenung");steps("renung");
-  const res=ST.alamiRes.length?ST.alamiRes:ALAMI.map(a=>({w:a.w,p:a.p,wrong:0}));
+  ST.cur="renung";show("sRenung");
+  const res=ST.alamiRes.length?ST.alamiRes:alamiWords().map(a=>({w:a.w,p:a.p,wrong:0}));
   const ask=(n,q,html,multi)=>new Promise(r=>{
     $("#renN").textContent=n+" / 3";
-    $("#renC").innerHTML=`<div class="row" style="justify-content:space-between"><p class="big">${q}</p><button class="say" data-say="${q}">🔊</button></div>${html}${multi?'<button class="btn" id="rOk">Siap ➜</button>':""}`;
+    $("#renC").innerHTML=`<div class="row" style="justify-content:space-between"><p class="big">${q}</p><button class="say" data-say="${q}">🔊</button></div>${html}${multi?'<button class="btn" id="rOk"><span class="ic">✅</span>Siap</button>':""}`;
     setTimeout(()=>say(q),250);
     const t0=Date.now();
     $$("#renC .opt").forEach(b=>b.onclick=()=>{if(multi){b.classList.toggle("sel");return;}b.classList.add("sel");setTimeout(()=>r({v:b.dataset.v,ms:Date.now()-t0}),300);});
@@ -499,40 +789,75 @@ async function renung(){
   log({fasa:"renung",item:"R2_yang_membantu",pilihan:a.v,masa_ms:a.ms});
   a=await ask(3,"Apa rasa kamu tadi?",`<div class="opts"><button class="opt" data-v="seronok">😀<br><span style="font-size:1rem">Seronok</span></button><button class="opt" data-v="biasa">🙂<br><span style="font-size:1rem">Biasa</span></button><button class="opt" data-v="susah">😟<br><span style="font-size:1rem">Susah</span></button></div>`);
   log({fasa:"renung",item:"R3_rasa",pilihan:a.v,masa_ms:a.ms});
-  ST.done.renung=true;flush();
-  $("#renC").innerHTML=`<p class="big">Terima kasih kerana berkongsi! 👍</p><p class="big">Tadi kamu pilih suku kata <b>pertama</b>, kemudian <b>kedua</b>.</p><button class="btn" id="rNext">Teruskan ➜</button>`;
+  ST.done.renung=true;saveProg();flush();
+  $("#renC").innerHTML=`<p class="big">Terima kasih kerana berkongsi! 👍</p><p class="big">Tadi kamu pilih suku kata <b>pertama</b>, kemudian <b>kedua</b>.</p><button class="btn" id="rNext"><span class="ic">▶️</span>Teruskan</button>`;
   say("Terima kasih. Tadi kamu pilih suku kata pertama, kemudian kedua.");$("#rNext").onclick=nextStep;
 }
 
 /* ---------- FAHAM: konsonan + vokal; susunan kiri→kanan ---------- */
+
+/* ---------- JARI DEMO: tunjuk cara tekan pada butang sebenar ----------
+   Berhenti serta-merta bila murid sentuh skrin. steps: [{sel, act}] */
+function ghost(host,steps){
+  host._gtok={};const tok=host._gtok;let stop=false;
+  const g=document.createElement("div");g.className="gfinger";g.textContent="👆";host.appendChild(g);
+  const end=()=>{stop=true;g.remove();host.removeEventListener("pointerdown",cut,true);};
+  let cutByUser=false;const cut=e=>{if(e.isTrusted){cutByUser=true;end();}};host.addEventListener("pointerdown",cut,true);
+  const W=ms=>new Promise(r=>setTimeout(r,ms));
+  const place=el=>{const h=host.getBoundingClientRect(),b=el.getBoundingClientRect();g.style.left=(b.left-h.left+b.width/2-12)+"px";g.style.top=(b.top-h.top+b.height/2-6)+"px";};
+  return (async()=>{
+    const h=host.getBoundingClientRect();g.style.left=(h.width/2)+"px";g.style.top=(h.height-60)+"px";await W(300);
+    for(const st of steps){
+      if(stop||host._gtok!==tok||host.hidden)break;
+      const el=host.querySelector(st.sel);if(!el)continue;
+      place(el);await W(850);if(stop)break;
+      g.classList.remove("tap");void g.offsetWidth;g.classList.add("tap");
+      if(st.act)await st.act(el);await W(st.t||800);
+    }
+    end();return cutByUser;
+  })();
+}
+
 async function faham(){
-  show("sFaham");steps("faham");
+  ST.cur="faham";show("sFaham");
   const set=(n,h,s)=>{$("#fahN").textContent=n+" / 4";$("#fahC").innerHTML=h;if(s)setTimeout(()=>say(s),250);};
   // 1. konsonan + vokal = suku kata (seperti m/s 7–8 buku kerja)
   await new Promise(r=>{
     let k="b",v="a",tried=new Set();
-    const draw=()=>{set(1,`<div class="row" style="justify-content:space-between"><p class="big"><b>Huruf + huruf vokal = suku kata</b></p><button class="say" data-say="Huruf tambah huruf vokal jadi suku kata">🔊</button></div>
+    const draw=()=>{set(1,`<div class="row" style="justify-content:space-between"><p class="big"><b>Huruf + huruf vokal = suku kata</b></p><div class="row"><button class="say" id="fDemo" aria-label="Tunjuk cara">👆</button><button class="say" data-say="Huruf tambah huruf vokal jadi suku kata">🔊</button></div></div>
       <p>Pilih satu huruf dan satu vokal.</p>
       <div class="opts kv">${["b","k","s","t"].map(x=>`<button class="opt ${x===k?"sel":""}" data-k="${x}">${x}</button>`).join("")}</div>
       <div class="opts kv">${["a","i","u"].map(x=>`<button class="opt ${x===v?"sel":""}" data-v="${x}">${x}</button>`).join("")}</div>
       <div class="pic" style="font-size:3rem;letter-spacing:.14em"><span class="syl">${k}</span> + <span class="syl">${v}</span> = <span class="syl" style="color:var(--pri)">${k+v}</span></div>
-      <p class="muted">Cuba 3 suku kata. (${Math.min(3,tried.size)}/3)</p>${tried.size>=3?'<button class="btn" id="fN">Teruskan ➜</button>':""}`);
+      <p class="muted">Cuba 3 suku kata. (${Math.min(3,tried.size)}/3)</p>${tried.size>=3?'<button class="btn" id="fN"><span class="ic">▶️</span>Teruskan</button>':""}`);
       $$("#fahC [data-k]").forEach(b=>b.onclick=()=>{k=b.dataset.k;hear();});
       $$("#fahC [data-v]").forEach(b=>b.onclick=()=>{v=b.dataset.v;hear();});
-      if($("#fN"))$("#fN").onclick=()=>{log({fasa:"faham",item:"F1_kv",catatan:[...tried].join("|")});r();};};
+      if($("#fN"))$("#fN").onclick=()=>{log({fasa:"faham",item:"F1_kv",catatan:[...tried].join("|")});r();};
+      $("#fDemo").onclick=e=>{e.stopPropagation();log({fasa:"faham",item:"F1_demo",catatan:"tunjuk_semula"});show1();};};
     const hear=()=>{tried.add(k+v);draw();say(k+v,.7);};
-    draw();say("Huruf tambah huruf vokal jadi suku kata. Pilih satu huruf dan satu vokal.");
+    // Demo: jari tekan k, kemudian i, lalu ki muncul dan disebut. Tidak dikira sebagai cubaan murid.
+    const show1=()=>{const k0=k,v0=v;
+      ghost($("#sFaham"),[
+        {sel:'[data-k="k"]',act:async()=>{k="k";draw();$('#fahC [data-k="k"]').classList.add("demo-on");}},
+        {sel:'[data-v="i"]',act:async()=>{v="i";draw();$('#fahC [data-k="k"]').classList.add("demo-on");$('#fahC [data-v="i"]').classList.add("demo-on");await say("ki",.7);},t:1400},
+      ]).then(u=>{if(!u){k=k0;v=v0;draw();}});};
+    draw();say("Huruf tambah huruf vokal jadi suku kata. Pilih satu huruf dan satu vokal.").then(()=>{if(!tried.size&&!$("#sFaham").hidden)show1();});
   });
   // 2. susunan kiri→kanan mengubah perkataan: sa+ma vs ma+sa
   await new Promise(r=>{
-    set(2,`<div class="row" style="justify-content:space-between"><p class="big"><b>Baca dari kiri ➜ ke kanan</b></p><button class="say" data-say="Baca dari kiri ke kanan. Susunan suku kata mengubah perkataan.">🔊</button></div>
+    set(2,`<div class="row" style="justify-content:space-between"><p class="big"><b>Baca dari kiri ➜ ke kanan</b></p><div class="row"><button class="say" id="fDemo" aria-label="Tunjuk cara">👆</button><button class="say" data-say="Baca dari kiri ke kanan. Susunan suku kata mengubah perkataan.">🔊</button></div></div>
       <div class="opts"><button class="opt" id="fa">sa ➜ ma</button><button class="opt" id="fb">ma ➜ sa</button></div>
-      <p class="big" id="fRes">Tekan setiap satu. Dengar bezanya.</p><button class="btn" id="fN" hidden>Teruskan ➜</button>`,"Baca dari kiri ke kanan. Tekan setiap satu. Dengar bezanya.");
+      <p class="big" id="fRes">Tekan setiap satu. Dengar bezanya.</p><button class="btn" id="fN" hidden><span class="ic">▶️</span>Teruskan</button>`,"Baca dari kiri ke kanan. Tekan setiap satu. Dengar bezanya.");
     const seen=new Set();
     const play=async(id,a,b,w,m)=>{seen.add(id);$("#"+id).classList.add("sel");await say(a,.7);await say(b,.7);await say(w,.8);$("#fRes").innerHTML=`<b>${w}</b> ${m}`;if(seen.size===2)$("#fN").hidden=false;};
     $("#fa").onclick=()=>play("fa","sa","ma","sama","= serupa 👯");
     $("#fb").onclick=()=>play("fb","ma","sa","masa","= waktu ⏰");
     $("#fN").onclick=()=>{log({fasa:"faham",item:"F2_susunan"});r();};
+    // Demo: jari tekan butang pertama, kemudian kedua (tanpa bunyi, supaya murid sendiri yang dengar).
+    const hl=el=>{el.classList.add("demo-on");setTimeout(()=>el.classList.remove("demo-on"),900);};
+    const show2=()=>ghost($("#sFaham"),[{sel:"#fa",act:hl},{sel:"#fb",act:hl}]);
+    $("#fDemo").onclick=e=>{e.stopPropagation();log({fasa:"faham",item:"F2_demo",catatan:"tunjuk_semula"});show2();};
+    setTimeout(()=>{if(!seen.size&&!$("#sFaham").hidden)show2();},3600);
   });
   // 3–4. semakan ringkas (dari buku kerja)
   const CHK=[{id:"F3",q:"Yang mana b + u?",o:["bu","du","ub"],a:"bu",s:"Yang mana b tambah u?"},
@@ -545,37 +870,69 @@ async function faham(){
         if(ok){b.classList.add("good");$("#fFb").innerHTML='<div class="fb ok">Betul! 👍</div>';say("Betul. "+c.a);setTimeout(r,1300);}
         else{$("#fFb").innerHTML='<div class="fb hint">Hampir. Baca kiri ➜ kanan. Cuba lagi.</div>';say("Hampir. Cuba lagi.");}});
     });}
-  ST.done.faham=true;flush();nextStep();
+  ST.done.faham=true;saveProg();flush();nextStep();
 }
 
 /* ---------- TAMAT ---------- */
+// Di rumah: tanya sama ada murid buat sendiri atau dibantu (pemboleh ubah kawalan).
+function tanyaBantu(){if(CFG.lokasi!=="rumah")return "";
+  return `<div class="card" id="bantuQ"><p class="big">Tadi kamu buat sendiri?</p><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <button class="opt sm" data-b="sendiri">🧒<br>Saya buat sendiri</button><button class="opt sm" data-b="dibantu">👨‍👩<br>Ada orang tolong</button></div></div>`;}
+function ikatBantu(){$$("#bantuQ [data-b]").forEach(b=>b.onclick=()=>{$$("#bantuQ [data-b]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
+  log({fasa:"tamat_sesi",item:"dibantu",pilihan:b.dataset.b,catatan:`minit_aktif=${Math.round(ST.saat/60)}`});flush();});
+  if($("#bantuQ"))say("Tadi kamu buat sendiri?");}
+function cukup(){
+  if(R)stopAR();ST.cur="";show("sTamat");$("#tamH").textContent="Cukup untuk hari ini 🌙";
+  $("#tamC").innerHTML=`<p class="big">Bagus! Kamu sudah berlatih ${Math.round(ST.saat/60)} minit hari ini.</p><div class="pic">🌙</div><p class="big">Rehatkan mata. Sambung esok ya.</p>${tanyaBantu()}`;
+  say("Bagus. Cukup untuk hari ini. Sambung esok.");ikatBantu();
+  log({fasa:"had_harian",catatan:`had ${CFG.had} minit dicapai`});flush();}
 function tamat(){
-  show("sTamat");flush();
-  const mine=LOG.filter(r=>r.sesi===SID);
-  const sc=f=>{const x=mine.filter(r=>r.fasa===f);return `${x.filter(r=>r.betul===1).length} / ${x.length}`;};
+  ST.cur="";show("sTamat");flush();$("#tamH").textContent="Tahniah! 🎉";
+  const rows=[["🎯 Cabaran",ST.skor.probe],["Ujian Awal",ST.skor.pra],["Ujian Akhir",ST.skor.pasca]].filter(x=>x[1]);
   $("#tamC").innerHTML=`<p class="big">Kamu sudah siap semua! ⭐</p><div class="pic">🏆</div>
-    <table class="tbl"><tr><th>Ujian Awal</th><td>${sc("ujian_awal")}</td></tr><tr><th>Ujian Akhir</th><td>${sc("ujian_akhir")}</td></tr></table>
+    <table class="tbl">${rows.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join("")}</table>${tanyaBantu()}
     <p class="muted">Kod ${CFG.kod}. ${CFG.url?"Data dihantar ke Google Sheet.":"Pautan Google Sheet belum ditetapkan. Muat turun CSV melalui ⚙."}</p>`;
-  say("Tahniah. Kamu sudah siap semua.");
-  log({fasa:"tamat",catatan:`awal ${sc("ujian_awal")}; akhir ${sc("ujian_akhir")}`});flush();
+  say("Tahniah. Kamu sudah siap semua.");setTimeout(ikatBantu,0);
+  log({fasa:"tamat",catatan:`cabaran ${ST.skor.probe||"-"}; awal ${ST.skor.pra||"-"}; akhir ${ST.skor.pasca||"-"}; minit_aktif=${Math.round(ST.saat/60)}`});flush();
 }
-$("#tamBaru").onclick=()=>{CFG.kod="";saveCfg();location.reload();};
+$("#tamBaru").onclick=()=>{saveProg();CFG.kod="";saveCfg();location.reload();};
 
 /* ---------- PANEL GURU ---------- */
-const csv=rows=>{const H=["masa","kod","sesi","peranti","fasa","item","sasaran","pilihan","betul","cubaan","masa_ms","dengar","petunjuk","mod","imbasan","catatan"];
+const HEADERS=["masa","kod","sesi","sesi_no","fasa_kajian","lokasi","susunan","set_item","peranti","fasa","item","sasaran","pilihan","betul","cubaan","masa_ms","dengar","petunjuk","mod","imbasan","ke_kanan","ke_kiri","jenis_ralat","imbasan_label","sisi_pertama","putaran_deg","dwell_batal","catatan"];
+const csv=rows=>{const H=HEADERS;
   const e=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
   return [H.join(",")].concat(rows.map(r=>H.map(h=>e(r[h])).join(","))).join("\n");};
-$("#gear").onclick=()=>{$("#gKod").value=CFG.kod;$("#gUrl").value=CFG.url;$("#gDwell").value=String(CFG.dwell);$("#gRate").value=String(CFG.rate);$("#gSusun").value=CFG.susun||"zon";
-  const ks=[...new Set(LOG.map(r=>r.kod))];$("#gSum").textContent=`Data dalam peranti ini: ${LOG.length} baris, ${ks.length} murid (${ks.join(", ")}). Belum dihantar: ${QUEUE.length}.`;$("#dlg").showModal();};
-$("#gOk").onclick=()=>{CFG.kod=$("#gKod").value.trim().toUpperCase();CFG.url=$("#gUrl").value.trim();CFG.dwell=+$("#gDwell").value;CFG.rate=+$("#gRate").value;CFG.susun=$("#gSusun").value;saveCfg();$("#dlg").close();if($("#sMula").hidden===false)home();};
+function sejarahHTML(){if(!CFG.kod)return "";const ns=Object.keys(ST.hist||{}).map(Number).sort((a,b)=>a-b);if(!ns.length)return "";
+  const nm={probe:"Cabaran",alami:"Alami",renung:"Renung",faham:"Faham",cuba:"Cuba"};
+  return `<table class="tbl"><tr><th>Sesi</th><th>Tarikh</th><th>Selesai</th><th>Cabaran</th><th>Perkataan Alami</th></tr>${ns.map(n=>{const h=ST.hist[n];
+    return `<tr${n===ST.n?' style="background:var(--soft)"':""}><td><b>${n}</b>${n===ST.n?" (kini)":""}</td><td>${h.t||""}</td><td>${h.d.map(x=>nm[x]||x).join(", ")||"-"}</td><td>${h.p||"-"}</td><td>${alamiWords(n).map(x=>x.w).join(", ")}</td></tr>`;}).join("")}</table>`;}
+function gIsi(){$("#gHist").innerHTML=sejarahHTML();$("#gGoN").value="";$("#gKod").value=CFG.kod;$("#gUrl").value=CFG.url;$("#gDwell").value=String(CFG.dwell);$("#gRate").value=String(CFG.rate);$("#gSusun").value=CFG.susun||"zon";
+  $("#gKajian").value=CFG.kajian||"biasa";$("#gLokasi").value=CFG.lokasi||"sekolah";$("#gHad").value=String(CFG.had||0);$("#gPin").value=CFG.pin||"";
+  const ks=[...new Set(LOG.map(r=>r.kod))];
+  $("#gSum").textContent=`Data dalam peranti ini: ${LOG.length} baris, ${ks.length} murid (${ks.join(", ")}). Belum dihantar: ${QUEUE.length}.`+
+    (CFG.kod?` Murid ${CFG.kod}: sesi ke-${nSesi()}, susunan sesi ini: ${susunanSesi()}, masa aktif hari ini: ${Math.round(ST.saat/60)} minit. Perkataan sesi ini: Alami = ${alamiWords().map(x=>x.w).join(", ")}; Cuba = ${cubaWords().map(x=>x.w).join(", ")}; Cabaran = ${probeItems().map(x=>x.w+(x.jenis==="gen"?"*":"")).join(", ")} (* generalisasi).`:"");}
+// PIN guru: jika ditetapkan, panel hanya dibuka selepas PIN betul (supaya murid tidak ubah tetapan di rumah).
+$("#gear").onclick=()=>{if(CFG.kod)loadProg(CFG.kod);gIsi();const L=!!CFG.pin;$("#gLock").hidden=!L;$("#gBody").hidden=L;$("#gPinIn").value="";$("#gPinMsg").textContent="";$("#dlg").showModal();};
+$("#gPinOk").onclick=()=>{if($("#gPinIn").value===CFG.pin){$("#gLock").hidden=true;$("#gBody").hidden=false;log({fasa:"panel_guru",catatan:"dibuka dengan PIN"});}else{$("#gPinMsg").textContent="PIN salah.";log({fasa:"panel_guru",catatan:"PIN salah"});}};
+$("#gPinX").onclick=()=>$("#dlg").close();
+$("#gGo").onclick=()=>{const k=$("#gKod").value.trim().toUpperCase()||CFG.kod,N=parseInt($("#gGoN").value,10);if(!k||!(N>=1))return;
+  if(k!==CFG.kod){CFG.kod=k;saveCfg();}loadProg(k);pergiSesi(N);gIsi();$("#gSum").textContent+=` Kini sesi ke-${N}.`;steps(ST.cur);if(!$("#sMula").hidden)progInfo();};
+$("#gSesi").onclick=()=>{const k=$("#gKod").value.trim().toUpperCase()||CFG.kod;if(!k)return;if(k!==CFG.kod){CFG.kod=k;saveCfg();}loadProg(k);
+  ST.tarikh="";newDay();saveProg();log({fasa:"navigasi",item:"sesi_baharu",catatan:"guru mula sesi baharu"});gIsi();$("#gSum").textContent+=" Sesi baharu dimulakan.";steps(ST.cur);};
+$("#gOk").onclick=()=>{const old=JSON.stringify([CFG.kajian,CFG.lokasi,CFG.susun,CFG.had]);
+  CFG.kod=$("#gKod").value.trim().toUpperCase();CFG.url=$("#gUrl").value.trim();CFG.dwell=+$("#gDwell").value;CFG.rate=+$("#gRate").value;CFG.susun=$("#gSusun").value;
+  CFG.kajian=$("#gKajian").value;CFG.lokasi=$("#gLokasi").value;CFG.had=+$("#gHad").value;CFG.pin=$("#gPin").value.trim();saveCfg();
+  if(old!==JSON.stringify([CFG.kajian,CFG.lokasi,CFG.susun,CFG.had]))log({fasa:"tetapan",catatan:`kajian=${CFG.kajian}; lokasi=${CFG.lokasi}; susunan=${CFG.susun}; had=${CFG.had}`});
+  $("#dlg").close();if(CFG.kod)loadProg(CFG.kod);if($("#sMula").hidden===false)home();else steps(ST.cur);};
 $("#gTest").onclick=async()=>{CFG.url=$("#gUrl").value.trim();if(!CFG.url){$("#gStat").textContent="Isi pautan dahulu.";return;}
   log({fasa:"ujian_sambungan",catatan:"baris ujian dari panel guru"});await flush();$("#gStat").textContent="Dihantar. Semak Google Sheet dalam 10 saat.";};
+$("#gProg").onclick=()=>{const k=$("#gKod").value.trim().toUpperCase()||CFG.kod;if(!k)return;resetProg(k);log({fasa:"navigasi",item:"set_semula",catatan:"kemajuan "+k+" diset semula (panel guru)"});$("#gSum").textContent=`Kemajuan ${k} diset semula. Data yang sudah dihantar kekal dalam Google Sheet.`;steps(ST.cur);};
 $("#gCsv").onclick=()=>{const b=new Blob(["﻿"+csv(LOG)],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`jejak-suku-kata-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();};
 $("#gClr").onclick=()=>{if($("#gClr").dataset.arm){LOG=[];QUEUE=[];try{localStorage.removeItem(LK);}catch(e){}$("#gClr").textContent="Padam data peranti";delete $("#gClr").dataset.arm;$("#gSum").textContent="Data peranti dipadam.";}
   else{$("#gClr").dataset.arm=1;$("#gClr").textContent="Tekan lagi untuk padam";setTimeout(()=>{$("#gClr").textContent="Padam data peranti";delete $("#gClr").dataset.arm;},4000);}};
 
 home();
-window.__jsk={get R(){return R},ST,LOG,choose,CFG};
+window.__jsk={get R(){return R},ST,LOG,choose,CFG,probeItems,alamiWords,cubaWords,jenisRalat,ralatPerkataan,mkWord,LATIH,KEDAI,GEN};
 </script>
 </body>
 </html>
