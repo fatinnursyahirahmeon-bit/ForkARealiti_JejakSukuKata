@@ -352,7 +352,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 
 /* ================= SUARA ================= */
 let VOICE=null;
-function pickVoice(){   const v = speechSynthesis.getVoices();    VOICE =     v.find(x => /^ms-MY$/i.test(x.lang)) ||     v.find(x => /^ms(?:-|$)/i.test(x.lang)) ||     null; }
+function pickVoice(){   const v=speechSynthesis.getVoices();   VOICE=v.find(x=>/^ms/i.test(x.lang))     ||v.find(x=>/^id/i.test(x.lang))     ||null; }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
 function say(t,rate){
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:"ms-MY";if(VOICE)u.voice=VOICE;u.rate=rate||CFG.rate;speechSynthesis.speak(u);
