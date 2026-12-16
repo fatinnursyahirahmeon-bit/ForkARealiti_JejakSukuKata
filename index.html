@@ -359,11 +359,10 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 let VOICE=null;
    let SPEECH_MUTED=false;
 function pickVoice(){   const v=speechSynthesis.getVoices();   VOICE=v.find(x=>/^ms/i.test(x.lang))     ||v.find(x=>/^id/i.test(x.lang))     ||null; }
-try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
- function say(t,rate){   try{     speechSynthesis.cancel();     if(SPEECH_MUTED)return Promise.resolve();      const u=new SpeechSynthesisUtterance(t);     u.lang=VOICE?VOICE.lang:"ms-MY";     if(VOICE)u.voice=VOICE;     u.rate=rate||CFG.rate;     speechSynthesis.speak(u);      return new Promise(r=>{       u.onend=r;       u.onerror=r;       setTimeout(r,2600+t.length*90);     });   }catch(e){     return Promise.resolve();   } }
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:"ms-MY";if(VOICE)u.voice=VOICE;u.rate=rate||CFG.rate;speechSynthesis.speak(u);
-    return new Promise(r=>{u.onend=r;u.onerror=r;setTimeout(r,2600+t.length*90);});}catch(e){return Promise.resolve();}
-}
+try {  pickVoice();  speechSynthesis.onvoiceschanged = pickVoice;} catch (e) {}
+ function say(t, rate) {  try {    speechSynthesis.cancel();    if (SPEECH_MUTED) return Promise.resolve();    const u = new SpeechSynthesisUtterance(t);    u.lang = VOICE ? VOICE.lang : "ms-MY";    if (VOICE) u.voice = VOICE;    u.rate = rate || CFG.rate;    speechSynthesis.speak(u);
+    return new Promise(r => {      u.onend = r;      u.onerror = r;      setTimeout(r, 2600 + t.length * 90);    });  } catch (e) {    return Promise.resolve();  }}
+   
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)say(b.dataset.say);});
 
 /* ================= ALIRAN ================= */
