@@ -174,7 +174,7 @@ dialog::backdrop{background:#0006}
 <section class="scr" id="sIntro" hidden>
   <div class="row" style="justify-content:space-between"><h2 id="inT"></h2><button class="say" id="inSay" aria-label="Dengar">🔊</button></div>
   <div class="card" id="inC"></div>
-   <div class="row" style="justify-content:flex-end;gap:8px;margin:10px 0">
+   <div class="row" style="justify-content:flex-end;gap:8px">
   <button class="pill" id="inPause" type="button">⏸ Jeda</button>
   <button class="pill" id="inSkip" type="button">⏭ Skip</button>
   <button class="pill" id="inMute" type="button">🔇 Senyap</button>
@@ -543,7 +543,37 @@ function intro(kind){
     "Kamu di kedai. Dengar barang yang perlu dibeli. Cari label yang betul. Baca label dari kiri ke kanan.";
   $("#inC").innerHTML=`<div class="demo" id="demo"></div><div class="dsteps" id="dsteps"></div><p class="dcap" id="dcap"></p>`;
   demo($("#demo"),A?(Z?DEMO_ALAMI:DEMO_CAMPUR):DEMO_CUBA);
-   $("#inSay").onclick=()=>say(txt);  $("#inPause").onclick=()=>{   if(speechSynthesis.paused){     speechSynthesis.resume();     $("#inPause").textContent="⏸ Jeda";   }else if(speechSynthesis.speaking){     speechSynthesis.pause();     $("#inPause").textContent="▶️ Sambung";   } };  $("#inSkip").onclick=()=>{   speechSynthesis.cancel();   $("#inPause").textContent="⏸ Jeda"; };  $("#inMute").onclick=()=>{   SPEECH_MUTED=!SPEECH_MUTED;   if(SPEECH_MUTED)speechSynthesis.cancel();    $("#inMute").textContent=     SPEECH_MUTED?"🔊 Hidupkan suara":"🔇 Senyap"; };  $("#inPause").textContent="⏸ Jeda"; $("#inMute").textContent=   SPEECH_MUTED?"🔊 Hidupkan suara":"🔇 Senyap";  setTimeout(()=>say(txt),300);
+   
+$("#inSay").onclick=()=>say(txt);
+
+$("#inPause").onclick=()=>{
+  if(speechSynthesis.paused){
+    speechSynthesis.resume();
+    $("#inPause").textContent="⏸ Jeda";
+  }else if(speechSynthesis.speaking){
+    speechSynthesis.pause();
+    $("#inPause").textContent="▶️ Sambung";
+  }
+};
+
+$("#inSkip").onclick=()=>{
+  speechSynthesis.cancel();
+  $("#inPause").textContent="⏸ Jeda";
+};
+
+$("#inMute").onclick=()=>{
+  SPEECH_MUTED=!SPEECH_MUTED;
+  if(SPEECH_MUTED)speechSynthesis.cancel();
+  $("#inMute").textContent=SPEECH_MUTED
+    ?"🔊 Hidupkan suara":"🔇 Senyap";
+};
+
+$("#inPause").textContent="⏸ Jeda";
+$("#inMute").textContent=SPEECH_MUTED
+  ?"🔊 Hidupkan suara":"🔇 Senyap";
+
+setTimeout(()=>say(txt),300);
+
   $("#inGo").onclick=()=>startAR(kind,false);
   $("#inTouch").onclick=()=>startAR(kind,true);
   // Di rumah, mod tenang (sentuh) dijadikan pilihan utama supaya lebih selamat tanpa pengawasan.
