@@ -174,13 +174,6 @@ dialog::backdrop{background:#0006}
 <section class="scr" id="sIntro" hidden>
   <div class="row" style="justify-content:space-between"><h2 id="inT"></h2><button class="say" id="inSay" aria-label="Dengar">🔊</button></div>
   <div class="card" id="inC"></div>
-   
-<div class="row voice-controls" style="justify-content:flex-end">
-  <button class="pill" id="inPause" type="button">⏸ Jeda</button>
-  <button class="pill" id="inSkip" type="button">⏭ Skip</button>
-  <button class="pill" id="inMute" type="button">🔇 Senyap</button>
-</div>
-
   <button class="btn" id="inGo"><span class="ic">📷</span>Buka kamera</button>
   <button class="btn ghost" id="inTouch"><span class="ic">👆</span>Mod tenang: sentuh skrin</button>
 </section>
@@ -362,44 +355,9 @@ let VOICE=null;
 function pickVoice(){   const v=speechSynthesis.getVoices();   VOICE=v.find(x=>/^ms/i.test(x.lang))     ||v.find(x=>/^id/i.test(x.lang))     ||null; }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
 function say(t,rate){
-  
-let VOICE=null;
-let SPEECH_MUTED=false;
-
-function pickVoice(){
-  const v=speechSynthesis.getVoices();
-  VOICE=v.find(x=>/^ms/i.test(x.lang))
-    ||v.find(x=>/^id/i.test(x.lang))
-    ||null;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:"ms-MY";if(VOICE)u.voice=VOICE;u.rate=rate||CFG.rate;speechSynthesis.speak(u);
+    return new Promise(r=>{u.onend=r;u.onerror=r;setTimeout(r,2600+t.length*90);});}catch(e){return Promise.resolve();}
 }
-try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
-
-function say(t,rate){
-  try{
-    speechSynthesis.cancel();
-    if(SPEECH_MUTED)return Promise.resolve();
-
-    const u=new SpeechSynthesisUtterance(t);
-    u.lang=VOICE?VOICE.lang:"ms-MY";
-    if(VOICE)u.voice=VOICE;
-    u.rate=rate||CFG.rate;
-    speechSynthesis.speak(u);
-
-    return new Promise(r=>{
-      u.onend=r;
-      u.onerror=r;
-      setTimeout(r,2600+t.length*90);
-    });
-  }catch(e){
-    return Promise.resolve();
-  }
-}
-
-document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-say]");
-  if(b)say(b.dataset.say);
-});
-
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)say(b.dataset.say);});
 
 /* ================= ALIRAN ================= */
@@ -579,7 +537,7 @@ function intro(kind){
     "Kamu di kedai. Dengar barang yang perlu dibeli. Cari label yang betul. Baca label dari kiri ke kanan.";
   $("#inC").innerHTML=`<div class="demo" id="demo"></div><div class="dsteps" id="dsteps"></div><p class="dcap" id="dcap"></p>`;
   demo($("#demo"),A?(Z?DEMO_ALAMI:DEMO_CAMPUR):DEMO_CUBA);
-   $("#inSay").onclick=()=>say(txt);  $("#inPause").onclick=()=>{   if(speechSynthesis.paused){     speechSynthesis.resume();     $("#inPause").textContent="⏸ Jeda";   }else if(speechSynthesis.speaking){     speechSynthesis.pause();     $("#inPause").textContent="▶️ Sambung";   } };  $("#inSkip").onclick=()=>{   speechSynthesis.cancel();   $("#inPause").textContent="⏸ Jeda"; };  $("#inMute").onclick=()=>{   SPEECH_MUTED=!SPEECH_MUTED;    if(SPEECH_MUTED){     speechSynthesis.cancel();   }    $("#inMute").textContent=     SPEECH_MUTED?"🔊 Hidupkan suara":"🔇 Senyap"; };  $("#inMute").textContent=   SPEECH_MUTED?"🔊 Hidupkan suara":"🔇 Senyap";  setTimeout(()=>say(txt),300);
+  $("#inSay").onclick=()=>say(txt);setTimeout(()=>say(txt),300);
   $("#inGo").onclick=()=>startAR(kind,false);
   $("#inTouch").onclick=()=>startAR(kind,true);
   // Di rumah, mod tenang (sentuh) dijadikan pilihan utama supaya lebih selamat tanpa pengawasan.
