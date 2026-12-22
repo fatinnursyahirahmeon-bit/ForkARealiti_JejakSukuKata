@@ -829,6 +829,7 @@ async function renung(){
   say("Terima kasih. Tadi kamu pilih suku kata pertama, kemudian kedua.");$("#rNext").onclick=nextStep;
 }
 
+
 /* ---------- FAHAM: konsonan + vokal; susunan kiri→kanan ---------- */
 
 /* ---------- JARI DEMO: tunjuk cara tekan pada butang sebenar ----------
@@ -856,6 +857,7 @@ function ghost(host,steps){
 async function faham(){
   ST.cur="faham";show("sFaham");
   const set=(n,h,s)=>{$("#fahN").textContent=n+" / 4";$("#fahC").innerHTML=h;if(s)setTimeout(()=>say(s),250);};
+
   // 1. konsonan + vokal = suku kata (seperti m/s 7–8 buku kerja)
   await new Promise(r=>{
     let k="b",v="a",tried=new Set();
@@ -870,33 +872,81 @@ async function faham(){
       if($("#fN"))$("#fN").onclick=()=>{log({fasa:"faham",item:"F1_kv",catatan:[...tried].join("|")});r();};
       $("#fDemo").onclick=e=>{e.stopPropagation();log({fasa:"faham",item:"F1_demo",catatan:"tunjuk_semula"});show1();};};
     const hear=()=>{tried.add(k+v);draw();say(k+v,.7);};
-    // Demo: jari tekan k, kemudian i, lalu ki muncul dan disebut. Tidak dikira sebagai cubaan murid.
+
+    // Demo: jari tekan k, kemudian i, lalu ki muncul dan disebut.
+    // Tidak dikira sebagai cubaan murid.
     const show1=()=>{const k0=k,v0=v;
       ghost($("#sFaham"),[
         {sel:'[data-k="k"]',act:async()=>{k="k";draw();$('#fahC [data-k="k"]').classList.add("demo-on");}},
         {sel:'[data-v="i"]',act:async()=>{v="i";draw();$('#fahC [data-k="k"]').classList.add("demo-on");$('#fahC [data-v="i"]').classList.add("demo-on");await say("ki",.7);},t:1400},
-      ]).then(u=>{if(!u){k=k0;v=v0;draw();}});};
-    draw();say("Huruf tambah huruf vokal jadi suku kata. Pilih satu huruf dan satu vokal.").then(()=>{if(!tried.size&&!$("#sFaham").hidden)show1();});
+      ]).then(u=>{if(!u){k=k0;v=v0;draw();}});
+    };
+
+    draw();
+    say("Huruf tambah huruf vokal jadi suku kata. Pilih satu huruf dan satu vokal.").then(()=>{if(!tried.size&&!$("#sFaham").hidden)show1();});
   });
+
   // 2. susunan kiri→kanan mengubah perkataan: sa+ma vs ma+sa
   await new Promise(r=>{
     set(2,`<div class="row" style="justify-content:space-between"><p class="big"><b>Baca dari kiri ➜ ke kanan</b></p><div class="row"><button class="say" id="fDemo" aria-label="Tunjuk cara">👆</button><button class="say" data-say="Baca dari kiri ke kanan. Susunan suku kata mengubah perkataan.">🔊</button></div></div>
       <div class="opts"><button class="opt" id="fa">sa ➜ ma</button><button class="opt" id="fb">ma ➜ sa</button></div>
       <p class="big" id="fRes">Tekan setiap satu. Dengar bezanya.</p><button class="btn" id="fN" hidden><span class="ic">▶️</span>Teruskan</button>`,"Baca dari kiri ke kanan. Tekan setiap satu. Dengar bezanya.");
+
     const seen=new Set();
-    const play=async(id,a,b,w,m)=>{seen.add(id);$("#"+id).classList.add("sel");await say(a,.7);await say(b,.7);await say(w,.8);$("#fRes").innerHTML=`<b>${w}</b> ${m}`;if(seen.size===2)$("#fN").hidden=false;};
+
+    // Glow sementara sahaja. Tiada selection kekal.
+    const play=async(id,a,b,w,m)=>{
+      const btn=$("#"+id);
+
+      btn.classList.add("demo-on");
+      setTimeout(()=>btn.classList.remove("demo-on"),250);
+
+      seen.add(id);
+
+      await say(a,.7);
+      await say(b,.7);
+      await say(w,.8);
+
+      $("#fRes").innerHTML=`<b>${w}</b> ${m}`;
+
+      if(seen.size===2)$("#fN").hidden=false;
+    };
+
     $("#fa").onclick=()=>play("fa","sa","ma","sama","= serupa 👯");
     $("#fb").onclick=()=>play("fb","ma","sa","masa","= waktu ⏰");
-    $("#fN").onclick=()=>{log({fasa:"faham",item:"F2_susunan"});r();};
-    // Demo: jari tekan butang pertama, kemudian kedua (tanpa bunyi, supaya murid sendiri yang dengar).
-    const hl=el=>{el.classList.add("demo-on");setTimeout(()=>el.classList.remove("demo-on"),900);};
-    const show2=()=>ghost($("#sFaham"),[{sel:"#fa",act:hl},{sel:"#fb",act:hl}]);
-    $("#fDemo").onclick=e=>{e.stopPropagation();log({fasa:"faham",item:"F2_demo",catatan:"tunjuk_semula"});show2();};
-    setTimeout(()=>{if(!seen.size&&!$("#sFaham").hidden)show2();},3600);
+
+    $("#fN").onclick=()=>{
+      log({fasa:"faham",item:"F2_susunan"});
+      r();
+    };
+
+    // Demo: jari tunjuk cara menekan kedua-dua butang.
+    const hl=async el=>{
+      el.classList.add("demo-on");
+      await new Promise(resolve=>setTimeout(resolve,250));
+      el.classList.remove("demo-on");
+    };
+
+    const show2=()=>ghost($("#sFaham"),[
+      {sel:"#fa",act:hl},
+      {sel:"#fb",act:hl}
+    ]);
+
+    $("#fDemo").onclick=e=>{
+      e.stopPropagation();
+      log({fasa:"faham",item:"F2_demo",catatan:"tunjuk_semula"});
+      show2();
+    };
+
+    setTimeout(()=>{
+      if(!seen.size&&!$("#sFaham").hidden)show2();
+    },3600);
   });
+
   // 3–4. semakan ringkas (dari buku kerja)
   const CHK=[{id:"F3",q:"Yang mana b + u?",o:["bu","du","ub"],a:"bu",s:"Yang mana b tambah u?"},
              {id:"F4",q:"ki ➜ ta = ?",o:["kita","taki"],a:"kita",s:"ki, ta. Apakah perkataannya?"}];
+
   for(let i=0;i<CHK.length;i++){const c=CHK[i];
     await new Promise(r=>{let tries=0;const t0=Date.now();
       set(3+i,`<div class="row" style="justify-content:space-between"><p class="big">${c.q}</p><button class="say" data-say="${c.s}">🔊</button></div><div class="opts">${shuffle(c.o).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div><div id="fFb"></div>`,c.s);
@@ -904,7 +954,9 @@ async function faham(){
         log({fasa:"faham",item:c.id,sasaran:c.a,pilihan:b.dataset.o,betul:ok?1:0,cubaan:tries,masa_ms:Date.now()-t0});
         if(ok){b.classList.add("good");$("#fFb").innerHTML='<div class="fb ok">Betul! 👍</div>';say("Betul. "+c.a);setTimeout(r,1300);}
         else{$("#fFb").innerHTML='<div class="fb hint">Hampir. Baca kiri ➜ kanan. Cuba lagi.</div>';say("Hampir. Cuba lagi.");}});
-    });}
+    });
+  }
+
   ST.done.faham=true;saveProg();flush();nextStep();
 }
 
