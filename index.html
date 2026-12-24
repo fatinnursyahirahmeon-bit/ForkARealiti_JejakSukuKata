@@ -73,8 +73,38 @@ input.code{font:inherit;font-size:1.4rem;letter-spacing:.1em;padding:10px 14px;b
 .arrow{font-size:1.6rem;color:var(--pri);font-weight:700}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #2F6FB333}}
 .target{font-size:2.2rem;font-weight:700;letter-spacing:.14em;flex:1;text-align:center}
-.reticle{position:absolute;left:50%;top:55%;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:none}
+
+.reticle{
+  position:absolute;
+  left:50%;
+  top:55%;
+  width:84px;
+  height:84px;
+  margin:-42px 0 0 -42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+}
+
+.reticle svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+.reticle-hand{
+  position:relative;
+  z-index:1;
+  font-size:2.8rem;
+  line-height:1;
+  filter:drop-shadow(0 2px 3px #0008);
+}
+
 .reticle circle{fill:none}
+
 .lr{position:absolute;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font-weight:700;font-size:1.05rem;text-shadow:0 1px 4px #000;pointer-events:none}
 .lr b{display:inline-block;animation:lr 2.2s ease-in-out infinite}
 @keyframes lr{0%{transform:translateX(-60px);opacity:.2}50%{opacity:1}100%{transform:translateX(60px);opacity:.2}}
@@ -217,12 +247,23 @@ dialog::backdrop{background:#0006}
   <div class="hud">
     <div class="task" id="task"></div>
   </div>
-  <svg class="reticle" viewBox="0 0 84 84" aria-hidden="true">
-    <circle cx="42" cy="42" r="30" stroke="#fff" stroke-width="6" opacity=".9"/>
-    <circle cx="42" cy="42" r="30" stroke="#2F6FB3" stroke-width="3"/>
-    <circle id="dwell" cx="42" cy="42" r="30" stroke="#FFC233" stroke-width="7" stroke-dasharray="188.5" stroke-dashoffset="188.5" transform="rotate(-90 42 42)"/>
-    <circle cx="42" cy="42" r="4" fill="#2F6FB3" stroke="#fff" stroke-width="2"/>
+  
+<div class="reticle" aria-hidden="true">
+  <span class="reticle-hand">👆🏻</span>
+  <svg viewBox="0 0 84 84">
+    <circle cx="42" cy="42" r="30"
+      stroke="#fff" stroke-width="6" opacity=".9"/>
+    <circle cx="42" cy="42" r="30"
+      stroke="#2F6FB3" stroke-width="3"/>
+    <circle id="dwell" cx="42" cy="42" r="30"
+      stroke="#FFC233" stroke-width="7"
+      stroke-dasharray="188.5"
+      stroke-dashoffset="188.5"
+      transform="rotate(-90 42 42)"/>
+    <circle cx="42" cy="42" r="4"
+      fill="#2F6FB3" stroke="#fff" stroke-width="2"/>
   </svg>
+</div>
   <div class="arfb" id="arfb"></div>
   <div class="lr" id="lr"><b>← gerak telefon kiri ke kanan →</b></div>
   <div class="bar">
