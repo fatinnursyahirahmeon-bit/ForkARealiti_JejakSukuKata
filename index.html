@@ -396,15 +396,251 @@ async function flush(){
 setInterval(flush,8000);addEventListener("online",flush);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush();});
 
-/* ================= SUARA ================= */
-let VOICE=null;
-   let SPEECH_MUTED=false;
-function pickVoice(){   const v=speechSynthesis.getVoices();   VOICE=v.find(x=>/^ms/i.test(x.lang))     ||v.find(x=>/^id/i.test(x.lang))     ||null; }
-try {  pickVoice();  speechSynthesis.onvoiceschanged = pickVoice;} catch (e) {}
- function say(t, rate) {  try {    speechSynthesis.cancel();    if (SPEECH_MUTED) return Promise.resolve();    const u = new SpeechSynthesisUtterance(t);    u.lang = VOICE ? VOICE.lang : "ms-MY";    if (VOICE) u.voice = VOICE;    u.rate = rate || CFG.rate;    speechSynthesis.speak(u);
-    return new Promise(r => {      u.onend = r;      u.onerror = r;      setTimeout(r, 2600 + t.length * 90);    });  } catch (e) {    return Promise.resolve();  }}
-   
-document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)say(b.dataset.say);});
+
+/* ================= SISTEM AUDIO WAV ================= */
+
+let SPEECH_MUTED = false;
+let AUDIO_PAUSED = false;
+
+const AUDIO_BASE = new URL("audio/", document.baseURI);
+const AUDIO_PLAYER = new Audio();
+AUDIO_PLAYER.preload = "auto";
+
+let AUDIO_TOKEN = 0;
+let AUDIO_RESOLVE = null;
+
+const audioPath = (group, filename) =>
+  `Bahagian ${group}/${filename}.wav`;
+
+function normSpeech(t) {
+  return String(t)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+const AUDIO_PHRASES = new Map([
+  [normSpeech("Jejak Suku Kata. Bina perkataan dengan suku kata. Baca dari kiri ke kanan."), [audioPath("A","mula_1")]],
+  [normSpeech("Guru, sila isi kod murid."), [audioPath("A","mula_kod")]],
+
+  [normSpeech("Lihat gambar. Cari suku kata. Halakan bulatan pada suku kata dan tahan sekejap. Suku kata pertama di sebelah kiri. Suku kata kedua di sebelah kanan. Gerak telefon dari kiri ke kanan."), [audioPath("A","intro_alami_zon")]],
+  [normSpeech("Lihat gambar. Cari suku kata pertama, kemudian suku kata kedua. Halakan bulatan pada suku kata dan tahan sekejap."), [audioPath("A","intro_alami_campur")]],
+  [normSpeech("Kamu di kedai. Dengar barang yang perlu dibeli. Cari label yang betul. Baca label dari kiri ke kanan."), [audioPath("A","intro_cuba")]],
+
+  [normSpeech("Bina perkataan untuk gambar ini. Suku kata pertama di kiri."), [audioPath("A","alami_ar_zon")]],
+  [normSpeech("Bina perkataan untuk gambar ini."), [audioPath("A","alami_ar_campur")]],
+  [normSpeech("Suku kata pertama di sebelah kiri."), [audioPath("A","alami_kiri")]],
+  [normSpeech("Suku kata kedua di sebelah kanan."), [audioPath("A","alami_kanan")]],
+
+  [normSpeech("Rehat sekejap. Letak telefon. Pandang jauh. Tarik nafas perlahan-lahan."), [audioPath("A","jeda_rehat")]],
+
+  [normSpeech("Perkataan mana yang paling susah?"), [audioPath("A","renung_1")]],
+  [normSpeech("Apa yang membantu kamu? Pilih satu atau lebih."), [audioPath("A","renung_2")]],
+  [normSpeech("Apa rasa kamu tadi?"), [audioPath("A","renung_3")]],
+  [normSpeech("Terima kasih. Tadi kamu pilih suku kata pertama, kemudian kedua."), [audioPath("A","renung_tamat")]],
+
+  [normSpeech("Huruf tambah huruf vokal jadi suku kata"), [audioPath("A","faham_tajuk")]],
+  [normSpeech("Huruf tambah huruf vokal jadi suku kata. Pilih satu huruf dan satu vokal."), [audioPath("A","faham_tajuk"),audioPath("A","faham_f1")]],
+  [normSpeech("Baca dari kiri ke kanan. Susunan suku kata mengubah perkataan."), [audioPath("A","faham_f2_tajuk")]],
+  [normSpeech("Baca dari kiri ke kanan. Tekan setiap satu. Dengar bezanya."), [audioPath("A","faham_f2")]],
+  [normSpeech("Yang mana b tambah u?"), [audioPath("A","faham_f3")]],
+  [normSpeech("Betul. bu."), [audioPath("A","faham_f3_betul")]],
+  [normSpeech("ki, ta. Apakah perkataannya?"), [audioPath("A","faham_f4")]],
+  [normSpeech("Betul. kita."), [audioPath("A","faham_f4_betul")]],
+  [normSpeech("Hampir. Cuba lagi."), [audioPath("A","faham_salah")]],
+
+  [normSpeech("Terima kasih. Ujian selesai."), [audioPath("A","tamat_ujian")]],
+  [normSpeech("Terima kasih. Cabaran selesai."), [audioPath("A","tamat_cabaran")]],
+  [normSpeech("Tadi kamu buat sendiri?"), [audioPath("A","tamat_bantu")]],
+  [normSpeech("Bagus. Cukup untuk hari ini. Sambung esok."), [audioPath("A","tamat_had")]],
+  [normSpeech("Tahniah. Kamu sudah siap semua."), [audioPath("A","tamat_semua")]]
+]);
+
+const AUDIO_WORDS = new Set([
+  "baju","buku","kuda","topi","roti","gigi","kaki","mata",
+  "nasi","ceri","bumi","palu","dadu","bola","batu","sate",
+  "kopi","susu","labu","kiwi","cili","madu","teko","jeli",
+  "lori","kayu","bulu","tali","pita","hati","raga","tiga"
+]);
+
+const AUDIO_SYLLABLES = new Set([
+  "ba","bi","bo","bu","ce","ci","cu","da","di","du",
+  "ga","ge","gi","go","gu","ha","hu","je","ji","ju",
+  "ka","ke","ki","ko","ku","la","le","li","lo","lu",
+  "ma","mi","mu","na","ni","nu","pa","pi","pu",
+  "ra","re","ri","ro","ru","sa","si","su",
+  "ta","te","ti","to","tu","we","wi","ya","yu"
+]);
+
+function stopAudio() {
+  AUDIO_TOKEN++;
+  AUDIO_PLAYER.pause();
+
+  try {
+    AUDIO_PLAYER.currentTime = 0;
+  } catch(e) {}
+
+  if (AUDIO_RESOLVE) {
+    const finish = AUDIO_RESOLVE;
+    AUDIO_RESOLVE = null;
+    finish();
+  }
+
+  AUDIO_PAUSED = false;
+}
+
+async function playAudioFiles(files, rate) {
+  stopAudio();
+
+  if (SPEECH_MUTED || !files || !files.length) {
+    return Promise.resolve();
+  }
+
+  const token = AUDIO_TOKEN;
+  const speed = rate || CFG.rate || 0.85;
+
+  for (const file of files) {
+    if (token !== AUDIO_TOKEN || SPEECH_MUTED) break;
+
+    await new Promise(resolve => {
+      let finished = false;
+
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+
+        AUDIO_PLAYER.onended = null;
+        AUDIO_PLAYER.onerror = null;
+
+        if (AUDIO_RESOLVE === finish) {
+          AUDIO_RESOLVE = null;
+        }
+
+        resolve();
+      };
+
+      AUDIO_RESOLVE = finish;
+      AUDIO_PLAYER.src = new URL(file, AUDIO_BASE).href;
+      AUDIO_PLAYER.playbackRate = speed;
+      AUDIO_PLAYER.onended = finish;
+      AUDIO_PLAYER.onerror = finish;
+
+      if (token !== AUDIO_TOKEN || SPEECH_MUTED) {
+        finish();
+        return;
+      }
+
+      const p = AUDIO_PLAYER.play();
+      if (p && p.catch) p.catch(finish);
+    });
+  }
+}
+
+function sayGroup(group, filename, rate) {
+  return playAudioFiles(
+    [audioPath(group, filename)],
+    rate
+  );
+}
+
+function resolveAudio(t) {
+  const n = normSpeech(t);
+
+  if (AUDIO_PHRASES.has(n)) {
+    return AUDIO_PHRASES.get(n);
+  }
+
+  // Contoh: "Cari kopi"
+  if (n.startsWith("cari ")) {
+    const w = n.slice(5);
+    if (AUDIO_WORDS.has(w)) {
+      return [audioPath("D","word_"+w)];
+    }
+  }
+
+  // Contoh: "Dengar. bu"
+  if (n.startsWith("dengar ")) {
+    const s = n.slice(7);
+    if (AUDIO_SYLLABLES.has(s)) {
+      return [audioPath("E","syllable_"+s)];
+    }
+  }
+
+  // Contoh: "ko pi kopi"
+  const splitWord = n.match(/^([a-z]{2}) ([a-z]{2}) ([a-z]{4})$/);
+  if (splitWord) {
+    const [,a,b,w] = splitWord;
+    if (AUDIO_SYLLABLES.has(a) &&
+        AUDIO_SYLLABLES.has(b) &&
+        AUDIO_WORDS.has(w)) {
+      return [
+        audioPath("E","syllable_"+a),
+        audioPath("E","syllable_"+b),
+        audioPath("D","word_"+w)
+      ];
+    }
+  }
+
+  // Contoh: "Cuba lagi. bu ku"
+  const retry = n.match(/^cuba lagi ([a-z]{2}) ([a-z]{2})$/);
+  if (retry) {
+    const [,a,b] = retry;
+    if (AUDIO_SYLLABLES.has(a) && AUDIO_SYLLABLES.has(b)) {
+      return [
+        audioPath("E","syllable_"+a),
+        audioPath("E","syllable_"+b)
+      ];
+    }
+  }
+
+  // Contoh: "Itu ... Cuba lagi"
+  const wrong = n.match(/^itu ([a-z]{4}) cuba lagi$/);
+  if (wrong) {
+    const w = wrong[1];
+    if (AUDIO_SYLLABLES.has(w.slice(0,2)) &&
+        AUDIO_SYLLABLES.has(w.slice(2))) {
+      return [
+        audioPath("E","syllable_"+w.slice(0,2)),
+        audioPath("E","syllable_"+w.slice(2)),
+        audioPath("A","faham_salah")
+      ];
+    }
+  }
+
+  if (AUDIO_WORDS.has(n)) {
+    return [audioPath("D","word_"+n)];
+  }
+
+  if (AUDIO_SYLLABLES.has(n)) {
+    return [audioPath("E","syllable_"+n)];
+  }
+
+  return [];
+}
+
+function say(t, rate) {
+  return playAudioFiles(resolveAudio(t), rate);
+}
+
+// Mainkan semula suara yang sedang dijeda.
+function pauseAudio() {
+  if (!AUDIO_PLAYER.src) return;
+
+  if (!AUDIO_PLAYER.paused) {
+    AUDIO_PLAYER.pause();
+    AUDIO_PAUSED = true;
+  } else if (AUDIO_PAUSED) {
+    AUDIO_PLAYER.play().catch(() => {});
+    AUDIO_PAUSED = false;
+  }
+}
+
+// Butang yang menggunakan data-say.
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-say]");
+  if(b) say(b.dataset.say);
+});
 
 /* ================= ALIRAN ================= */
 const FLOW_BIASA=[["pra","Ujian Awal"],["alami","1 Alami"],["renung","2 Renung"],["faham","3 Faham"],["cuba","4 Cuba"],["pasca","Ujian Akhir"]];
@@ -475,7 +711,10 @@ async function ujian(kind){
       const opts=shuffle(it.o);
       $("#ujiC").innerHTML=`<div class="row" style="justify-content:space-between"><p class="big">${it.q}</p><button class="say" id="uSay" aria-label="Dengar">🔊</button></div>
         <div class="pic">${it.p}</div><div class="opts">${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div>`;
-      const speak=()=>{heard++;say(it.audio?it.w:(it.k==="gabung"?it.q.replace("= ?","").replace(/\+/g,"tambah"):it.q+" "+it.w));};
+      const speak=()=>{
+  heard++;
+  sayGroup("B","uji_"+it.id.slice(1).padStart(2,"0"));
+};
       $("#uSay").onclick=speak; if(it.audio)setTimeout(speak,300);
       $$("#ujiC .opt").forEach(b=>b.onclick=()=>{b.classList.add("sel");res({o:b.dataset.o,ms:Date.now()-t0,heard});});
     });
@@ -587,21 +826,24 @@ function intro(kind){
 $("#inSay").onclick=()=>say(txt);
 
 $("#inPause").onclick=()=>{
-  if(speechSynthesis.paused){
-    speechSynthesis.resume();
-    $("#inPause").textContent="⏸ Jeda";
-  }else if(speechSynthesis.speaking){
-    speechSynthesis.pause();
-    $("#inPause").textContent="▶️ Sambung";
-  }
+  pauseAudio();
+  $("#inPause").textContent=AUDIO_PAUSED
+    ?"▶️ Sambung":"⏸ Jeda";
 };
 
 $("#inSkip").onclick=()=>{
-  speechSynthesis.cancel();
+  stopAudio();
   $("#inPause").textContent="⏸ Jeda";
 };
 
 $("#inMute").onclick=()=>{
+  SPEECH_MUTED=!SPEECH_MUTED;
+
+  if(SPEECH_MUTED) stopAudio();
+
+  $("#inMute").textContent=SPEECH_MUTED
+    ?"🔊 Hidupkan suara":"🔇 Senyap";
+};
   SPEECH_MUTED=!SPEECH_MUTED;
   if(SPEECH_MUTED)speechSynthesis.cancel();
   $("#inMute").textContent=SPEECH_MUTED
@@ -703,7 +945,7 @@ async function startAR(kind,touch,startI){
 function stopAR(){
   if(R){clearObjs();}R=null;$("#ar").hidden=true;
   try{(vid.srcObject?vid.srcObject.getTracks():[]).forEach(t=>t.stop());}catch(e){}vid.srcObject=null;
-  removeEventListener("deviceorientation",onOri);ori.ok=false;speechSynthesis.cancel();
+  removeEventListener("deviceorientation",onOri);ori.ok=false;stopAudio();
 }
 $("#arX").onclick=()=>{const k=R&&R.kind;log({fasa:k||"ar",catatan:"keluar AR awal"});stopAR();intro(k||"alami");};
 $("#arSay").onclick=()=>{if(!R)return;R.heard=(R.heard||0)+1;R.kind==="alami"?say(R.it.w):say(`Cari ${R.it.w}`);};
@@ -944,9 +1186,13 @@ async function faham(){
 
       seen.add(id);
 
-      await say(a,.7);
-      await say(b,.7);
-      await say(w,.8);
+      const clips = id==="fa"
+  ? ["demo_f2_01","demo_f2_02","demo_f2_03"]
+  : ["demo_f2_04","demo_f2_05","demo_f2_06"];
+
+for (let i=0;i<clips.length;i++) {
+  await sayGroup("C",clips[i],i===2?.8:.7);
+}
 
       $("#fRes").innerHTML=`<b>${w}</b> ${m}`;
 
