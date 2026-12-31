@@ -823,38 +823,37 @@ function intro(kind){
   $("#inC").innerHTML=`<div class="demo" id="demo"></div><div class="dsteps" id="dsteps"></div><p class="dcap" id="dcap"></p>`;
   demo($("#demo"),A?(Z?DEMO_ALAMI:DEMO_CAMPUR):DEMO_CUBA);
    
-$("#inSay").onclick=()=>say(txt);
 
-$("#inPause").onclick=()=>{
-  pauseAudio();
-  $("#inPause").textContent=AUDIO_PAUSED
-    ?"▶️ Sambung":"⏸ Jeda";
-};
+  $("#inSay").onclick=()=>say(txt);
 
-$("#inSkip").onclick=()=>{
-  stopAudio();
+  $("#inPause").onclick=()=>{
+    pauseAudio();
+    $("#inPause").textContent=AUDIO_PAUSED
+      ? "▶️ Sambung"
+      : "⏸ Jeda";
+  };
+
+  $("#inSkip").onclick=()=>{
+    stopAudio();
+    $("#inPause").textContent="⏸ Jeda";
+  };
+
+  $("#inMute").onclick=()=>{
+    SPEECH_MUTED=!SPEECH_MUTED;
+
+    if(SPEECH_MUTED) stopAudio();
+
+    $("#inMute").textContent=SPEECH_MUTED
+      ? "🔊 Hidupkan suara"
+      : "🔇 Senyap";
+  };
+
   $("#inPause").textContent="⏸ Jeda";
-};
-
-$("#inMute").onclick=()=>{
-  SPEECH_MUTED=!SPEECH_MUTED;
-
-  if(SPEECH_MUTED) stopAudio();
-
   $("#inMute").textContent=SPEECH_MUTED
-    ?"🔊 Hidupkan suara":"🔇 Senyap";
-};
-  SPEECH_MUTED=!SPEECH_MUTED;
-  if(SPEECH_MUTED)speechSynthesis.cancel();
-  $("#inMute").textContent=SPEECH_MUTED
-    ?"🔊 Hidupkan suara":"🔇 Senyap";
-};
+    ? "🔊 Hidupkan suara"
+    : "🔇 Senyap";
 
-$("#inPause").textContent="⏸ Jeda";
-$("#inMute").textContent=SPEECH_MUTED
-  ?"🔊 Hidupkan suara":"🔇 Senyap";
-
-setTimeout(()=>say(txt),300);
+  setTimeout(()=>say(txt),300);
 
   $("#inGo").onclick=()=>startAR(kind,false);
   $("#inTouch").onclick=()=>startAR(kind,true);
