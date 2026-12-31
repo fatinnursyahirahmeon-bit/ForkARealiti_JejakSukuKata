@@ -1007,6 +1007,42 @@ function alamiItem(){
   setTimeout(()=>say(R.zones?"Bina perkataan untuk gambar ini. Suku kata pertama di kiri.":"Bina perkataan untuk gambar ini."),200);
 }
 
+async function choose(o,how){
+  if(!R||R.lock||o.userData.used)return;
+  R.spent=o;
+  if(R.kind==="cuba")return cubaChoose(o,how);
+  const it=R.it,need=it.s[R.slot],other=it.s[1-R.slot];R.tries++;if(R.first==null)R.first=o.userData.pos;
+  if(R.zones&&o.userData.zone!==R.slot){
+    R.wrong++;o.userData.wobble=20;
+    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">"),catatan:"zon_salah",jenis_ralat:jenisRalat(need,o.userData.t,other,true)||"salah_zon",...extra()});
+    const m=R.slot===0?"Suku kata PERTAMA di sebelah KIRI ⬅":"Sekarang suku kata KEDUA di sebelah KANAN ➜";
+    arfb(m,"hint");say(R.slot===0?"Suku kata pertama di sebelah kiri.":"Suku kata kedua di sebelah kanan.");
+    setTimeout(()=>{if(R&&!R.lock)arfb("");},2200);return;
+  }
+  if(o.userData.t===need){
+    o.userData.used=true;o.material.opacity=.25;
+    const s=$("#sl"+R.slot);s.textContent=need;s.classList.remove("act");s.classList.add("fill");
+    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:1,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">"),...extra()});
+    R.slot++;R.tries=0;R.t0=Date.now();
+    if(R.slot<it.s.length){$("#sl"+R.slot).classList.add("act");zoneDim();say(need);arfb("Bagus! Sekarang suku kata seterusnya ➜","ok");setTimeout(()=>arfb(""),1600);return;}
+    R.lock=true;arfb("");
+    for(let k=0;k<it.s.length;k++){$("#sl"+k).classList.add("sweep");await say(it.s[k],.7);$("#sl"+k).classList.remove("sweep");}
+    await say(it.w,.8);
+    arfb(`${it.p} ${it.w} ✓`,"ok");
+    ST.alamiRes.push({w:it.w,p:it.p,wrong:R.wrong});
+    log({fasa:"alami",item:it.w,sasaran:it.w,pilihan:it.w,betul:1,catatan:`perkataan lengkap; salah=${R.wrong}`,petunjuk:R.hint,imbasan:R.scan.join(">"),masa_ms:"",mod:how,dengar:R.heard,...extra()});
+    log({fasa:"alami",item:it.w+"_imbasan",catatan:"nisbah imbasan kiri ke kanan",pilihan:lrRatio(R.scan),imbasan:R.scan.join(">")});
+    arfb(`${it.p} ${it.w} ✓ Rehatkan tangan sekejap…`,"ok");await sleep(2500);R.lock=false;R.i++;alamiItem();
+  }else{
+    R.wrong++;o.userData.wobble=20;
+    log({fasa:"alami",item:`${it.w}#${R.slot+1}`,sasaran:need,pilihan:o.userData.t,betul:0,cubaan:R.tries,masa_ms:Date.now()-R.t0,dengar:R.heard,petunjuk:R.hint,mod:how,imbasan:R.scan.join(">"),jenis_ralat:jenisRalat(need,o.userData.t,other,false),...extra()});
+    if(R.wrong>=2&&!R.hint){R.hint=1;const g=R.objs.find(m=>m.userData.t===need&&!m.userData.used);if(g){g.material.color.set("#FFE08A");g.material.opacity=1;}
+      arfb(`Petunjuk: dengar 🔊 "${need}". Cari yang berwarna kuning.`,"hint");say(`Dengar. ${need}`);}
+    else{arfb("Hampir! Dengar sekali lagi 🔊","hint");say(`Cuba lagi. ${it.s.join(" ")}`);}
+    setTimeout(()=>{if(R&&!R.lock)arfb("");},2200);
+  }
+}
+
 /* ---------- CUBA: konteks baharu (kedai) – baca label ---------- */
 function cubaItem(){
   if(!R)return;clearObjs();arfb("");const cubaOrder=cubaWords();
